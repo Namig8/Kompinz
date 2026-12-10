@@ -339,13 +339,16 @@
     }
 
     const ADMIN_PASSWORD = "Namiq62647)";
-    const STORAGE_KEY = "ki_exam_100_state_v6";
-    const SESSIONS_MAP_KEY = "ki_exam_100_sessions_v6";
-    const RESULTS_STORE_KEY = "ki_exam_100_results_v6";
+    const STORAGE_KEY = "ki_exam_100_state_v7";
+    const SESSIONS_MAP_KEY = "ki_exam_100_sessions_v7";
+    const RESULTS_STORE_KEY = "ki_exam_100_results_v7";
     const LEGACY_KEYS = [
       "ki_exam_100_results_v5",
       "ki_exam_100_results_v4",
-      "ki_exam_100_cloud_archive_v3"
+      "ki_exam_100_cloud_archive_v3",
+      "ki_exam_100_state_v6",
+      "ki_exam_100_sessions_v6",
+      "ki_exam_100_results_v6"
     ];
     const DEFAULT_NAME = "";
     const DEFAULT_GROUP = "İnzibatçı";
@@ -972,40 +975,34 @@
       const initialMerged = mergeAllRecords({});
       adminRecordsCache = initialMerged;
       renderAdminTable(initialMerged);
+      infoEl.textContent = `Cəmi qeyd: ${Object.keys(initialMerged).length} nəticə`;
 
-      if (!db) {
-        infoEl.textContent = `Cəmi qeyd: ${Object.keys(initialMerged).length} nəticə (Yerli yaddaş)`;
-        return;
-      }
+      if (!db) return;
 
-      infoEl.textContent = "Nəticələr sinxronlaşdırılır...";
-      db.ref("exam_results")
-        .get()
-        .then((snap) => {
-          const remoteVal = snap.exists() ? snap.val() : {};
-          const merged = mergeAllRecords(remoteVal);
-          adminRecordsCache = merged;
-          infoEl.textContent = `Cəmi qeyd: ${Object.keys(merged).length} nəticə (Avtomatik yenilənir)`;
-          renderAdminTable(merged);
-
-          if (liveListenerRef) {
-            liveListenerRef.off("value");
-          }
-          liveListenerRef = db.ref("exam_results");
-          liveListenerRef.on("value", (liveSnap) => {
+      try {
+        if (liveListenerRef) {
+          liveListenerRef.off("value");
+        }
+        liveListenerRef = db.ref("exam_results");
+        liveListenerRef.on(
+          "value",
+          (liveSnap) => {
             if (!adminUnlocked) return;
-            const liveVal = liveSnap.exists() ? liveSnap.val() : {};
+            const liveVal = liveSnap && liveSnap.exists() ? liveSnap.val() : {};
             const updated = mergeAllRecords(liveVal);
             adminRecordsCache = updated;
-            infoEl.textContent = `Cəmi qeyd: ${Object.keys(updated).length} nəticə (Avtomatik yenilənir)`;
+            infoEl.textContent = `Cəmi qeyd: ${Object.keys(updated).length} nəticə`;
             renderAdminTable(updated);
-          });
-        })
-        .catch((err) => {
-          console.warn("Admin load error:", err);
-          infoEl.textContent = `Cəmi qeyd: ${Object.keys(adminRecordsCache).length} nəticə (Yerli yaddaş)`;
-          renderAdminTable(adminRecordsCache);
-        });
+          },
+          (err) => {
+            console.warn("Admin listener error:", err);
+            infoEl.textContent = `Cəmi qeyd: ${Object.keys(adminRecordsCache).length} nəticə (Yerli yaddaş)`;
+            renderAdminTable(adminRecordsCache);
+          }
+        );
+      } catch (e) {
+        console.warn("Admin sync setup error:", e);
+      }
     }
 
     function exportAdminCsv() {
