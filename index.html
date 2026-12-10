@@ -219,10 +219,10 @@
           <div id="adminDbInfo" style="color:var(--muted); font-size:0.85rem;"></div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button id="adminRefreshBtn" type="button" class="secondary small">Yenilə</button>
-          <button id="adminExportCsvBtn" type="button" class="secondary small">CSV Yüklə</button>
-          <button id="adminClearAllBtn" type="button" class="danger small">Qeydləri Təmizlə</button>
-          <button id="adminLogoutBtn" type="button" class="danger small">Çıxış</button>
+          <button id="adminRefreshBtn" type="button" class="secondary small" onclick="window.loadAdminResults && window.loadAdminResults()">Yenilə</button>
+          <button id="adminExportCsvBtn" type="button" class="secondary small" onclick="window.exportAdminCsv && window.exportAdminCsv()">CSV Yüklə</button>
+          <button id="adminClearAllBtn" type="button" class="danger small" onclick="window.clearAdminRecords && window.clearAdminRecords()">Qeydləri Təmizlə</button>
+          <button id="adminLogoutBtn" type="button" class="danger small" onclick="window.logoutAdmin && window.logoutAdmin()">Çıxış</button>
         </div>
       </div>
 
@@ -263,7 +263,7 @@
       <div class="row">
         <div>
           <label for="studentName">Ad və Soyad</label>
-          <input id="studentName" type="text" value="Namiq Rüstəmov" placeholder="Tələbənin Ad və Soyadını yazın" autocomplete="off" />
+          <input id="studentName" type="text" value="" placeholder="Tələbənin Ad və Soyadını yazın" autocomplete="off" />
         </div>
         <div>
           <label for="studentGroup">Qrup</label>
@@ -617,7 +617,7 @@
     }
 
     function backToStart() {
-      document.getElementById("studentName").value = state.studentName || "";
+      document.getElementById("studentName").value = (state.attemptId && !state.submitted) ? (state.studentName || "") : "";
       document.getElementById("studentGroup").value = state.studentGroup || DEFAULT_GROUP;
       showExamScreen("start");
     }
@@ -893,24 +893,19 @@
       const panelBox = document.getElementById("adminPanelScreen");
 
       if (adminUnlocked) {
-        const willShow = panelBox.classList.contains("hidden");
-        panelBox.classList.toggle("hidden", !willShow);
-        if (willShow) {
-          loadAdminResults();
-          panelBox.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
+        panelBox.classList.remove("hidden");
+        loginBox.classList.add("hidden");
+        loadAdminResults();
+        panelBox.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
 
-      const willShowLogin = loginBox.classList.contains("hidden");
-      loginBox.classList.toggle("hidden", !willShowLogin);
+      loginBox.classList.remove("hidden");
       document.getElementById("adminLoginError").classList.add("hidden");
-      if (willShowLogin) {
-        const passInput = document.getElementById("adminPass");
-        passInput.value = "";
-        loginBox.scrollIntoView({ behavior: "smooth", block: "start" });
-        setTimeout(() => passInput.focus(), 50);
-      }
+      const passInput = document.getElementById("adminPass");
+      passInput.value = "";
+      loginBox.scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => passInput.focus(), 50);
     }
 
     function closeAdminLogin() {
@@ -1173,6 +1168,10 @@
     window.startExam = startExam;
     window.prepareNewStudentForm = prepareNewStudentForm;
     window.resetCurrentSession = resetCurrentSession;
+    window.logoutAdmin = logoutAdmin;
+    window.loadAdminResults = loadAdminResults;
+    window.exportAdminCsv = exportAdminCsv;
+    window.clearAdminRecords = clearAdminRecords;
 
     // Hadisə bağlamaları (event listeners)
     document.getElementById("adminNavBtn").addEventListener("click", handleAdminButtonClick);
@@ -1195,7 +1194,7 @@
     document.getElementById("newExamFromResultBtn").addEventListener("click", prepareNewStudentForm);
     document.getElementById("backToStartFromResultBtn").addEventListener("click", backToStart);
 
-    document.getElementById("studentName").value = state.studentName || "";
+    document.getElementById("studentName").value = (state.attemptId && !state.submitted) ? (state.studentName || "") : "";
     document.getElementById("studentGroup").value = state.studentGroup || DEFAULT_GROUP;
     updateSyncBadge();
 
