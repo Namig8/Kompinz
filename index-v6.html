@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kompüter İnzibatçısı — 100 Suallıq Sınaq İmtahanı</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --warn: #eab308;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--card-2);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; }
+    .status-pill {
+      font-size: 0.85rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #172554;
+      color: #93c5fd;
+    }
+    .container { max-width: 1140px; margin: 24px auto; padding: 0 16px 96px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .sticky-bar {
+      position: sticky;
+      top: 62px;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    input, button {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    input {
+      background: var(--card-2);
+      color: var(--text);
+      width: 100%;
+    }
+    button {
+      cursor: pointer;
+      background: var(--accent);
+      color: #082f49;
+      font-weight: 700;
+      border: none;
+    }
+    button:hover { opacity: 0.92; }
+    button.secondary { background: #334155; color: var(--text); }
+    button.danger { background: var(--bad); color: #fff; }
+    button.small { padding: 6px 10px; font-size: 0.82rem; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    .question-card.answered { border-color: #0284c7; }
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .module-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #1e3a8a;
+      color: #bfdbfe;
+    }
+    pre.q-text {
+      white-space: pre-wrap;
+      font-family: inherit;
+      margin: 0 0 12px 0;
+      font-size: 1.03rem;
+      font-weight: 600;
+    }
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      margin: 6px 0;
+      border-radius: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .option:hover { border-color: var(--accent); }
+    .option input { width: auto; margin-top: 3px; }
+    .badge-ok { color: var(--ok); font-weight: 700; }
+    .badge-bad { color: var(--bad); font-weight: 700; }
+    .badge-blank { color: var(--warn); font-weight: 700; }
+    .hidden { display: none !important; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.88rem; }
+    th, td { border: 1px solid var(--border); padding: 9px 8px; text-align: left; vertical-align: top; }
+    th { background: var(--card-2); color: #e2e8f0; }
+    .detail-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+    .q-item {
+      padding: 10px;
+      border-bottom: 1px solid #1e293b;
+      font-size: 0.92rem;
+    }
+    .error-msg {
+      color: #fca5a5;
+      background: #450a0a;
+      border: 1px solid #991b1b;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-top: 8px;
+      font-size: 0.9rem;
+    }
+    .info-msg {
+      color: #86efac;
+      background: #052e16;
+      border: 1px solid #166534;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-top: 8px;
+      font-size: 0.88rem;
+    }
+    .active-banner {
+      background: #082f49;
+      border: 1px solid #0284c7;
+      color: #bae6fd;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Kompüter İnzibatçısı — 100 Suallıq İmtahan</div>
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <span id="syncStatus" class="status-pill">Avtomatik yaddaş aktivdir</span>
+      <button id="adminNavBtn" type="button" class="secondary">Admin Paneli</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- ADMİN ŞİFRƏ GİRİŞ EKRANI -->
+    <div id="adminLoginScreen" class="card hidden">
+      <h3>Adminin girişi</h3>
+      <p style="color:var(--muted); font-size:0.9rem;">Admin panelinə yalnız şifrə ilə daxil olmaq mümkündür.</p>
+      <div class="row">
+        <div>
+          <input id="adminPass" type="password" placeholder="Admin şifrəsini yazın" autocomplete="off" />
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="adminLoginBtn" type="button">Daxil Ol</button>
+          <button id="adminCloseLoginBtn" type="button" class="secondary">Bağla</button>
+        </div>
+      </div>
+      <div id="adminLoginError" class="error-msg hidden"></div>
+    </div>
+
+    <!-- CƏDVƏL ŞƏKLİNDƏ ADMİN PANELİ -->
+    <div id="adminPanelScreen" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="margin:0;">Admin Paneli — İmtahan Nəticələri Cədvəli</h2>
+          <div id="adminDbInfo" style="color:var(--muted); font-size:0.85rem;"></div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="adminRefreshBtn" type="button" class="secondary small">Yenilə</button>
+          <button id="adminExportCsvBtn" type="button" class="secondary small">CSV Yüklə</button>
+          <button id="adminClearAllBtn" type="button" class="danger small">Qeydləri Təmizlə</button>
+          <button id="adminLogoutBtn" type="button" class="danger small">Çıxış</button>
+        </div>
+      </div>
+
+      <div id="adminNoticeBox" class="info-msg hidden"></div>
+
+      <div style="overflow-x:auto; margin-top:12px;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Tarix / Saat</th>
+              <th>Ad və Soyad</th>
+              <th>Qrup</th>
+              <th>Doğru</th>
+              <th>Yanlış</th>
+              <th>Boş</th>
+              <th>Nəticə</th>
+              <th>Doğru suallar</th>
+              <th>Yanlış suallar</th>
+              <th>Boş suallar</th>
+              <th>Ətraflı</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody"></tbody>
+        </table>
+      </div>
+
+      <div id="studentDetailBox" class="detail-box hidden"></div>
+    </div>
+
+    <!-- GİRİŞ EKRANI -->
+    <div id="startScreen" class="card">
+      <h2>İmtahana Giriş</h2>
+      <p style="color:var(--muted);">
+        Başqa tələbə üçün yeni ad/qrup yazdıqda avtomatik olaraq yeni təmiz imtahan sessiyası açılır. Eyni tələbə davam etmək istəyərsə, yarımçıq cavabları qorunur.
+      </p>
+      <div id="sessionInfoBanner" class="active-banner hidden"></div>
+      <div class="row">
+        <div>
+          <label for="studentName">Ad və Soyad</label>
+          <input id="studentName" type="text" value="Namiq Rüstəmov" placeholder="Tələbənin Ad və Soyadını yazın" autocomplete="off" />
+        </div>
+        <div>
+          <label for="studentGroup">Qrup</label>
+          <input id="studentGroup" type="text" value="İnzibatçı" placeholder="Qrup adı" autocomplete="off" />
+        </div>
+      </div>
+      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button id="startExamBtn" type="button">İmtahana Başla / Davam Et</button>
+        <button id="newStudentBtn" type="button" class="secondary">Yeni Tələbə (Formu Təmizlə)</button>
+        <button id="resetSessionBtn" type="button" class="secondary">Cavabları Sıfırla</button>
+      </div>
+      <div id="startScreenNotice" class="info-msg hidden"></div>
+    </div>
+
+    <!-- ALT ALTA 100 SUAL EKRANI -->
+    <div id="examScreen" class="hidden">
+      <div class="sticky-bar">
+        <div>
+          <strong id="activeStudentLabel"></strong>
+          <div id="answeredCounter" style="color:var(--muted); font-size:0.88rem;"></div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="backStartBtn" type="button" class="secondary small">Giriş / Tələbə Dəyiş</button>
+          <button id="finishExamTopBtn" type="button" class="danger small">İmtahanı Bitir</button>
+        </div>
+      </div>
+
+      <div id="allQuestionsList"></div>
+
+      <div class="card" style="text-align:center; margin-top:24px;">
+        <p id="bottomAnsweredInfo" style="color:var(--muted); margin-top:0;"></p>
+        <button id="finishExamBottomBtn" type="button" class="danger">İmtahanı Bitir və Nəticəyə Bax</button>
+      </div>
+    </div>
+
+    <!-- TƏLƏBƏ NƏTİCƏ EKRANI -->
+    <div id="studentResultScreen" class="card hidden">
+      <h2>İmtahan Nəticəniz</h2>
+      <div id="resultSummary" style="font-size:1.05rem; margin-bottom:14px;"></div>
+      <div style="margin-bottom:14px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button id="newExamFromResultBtn" type="button">Yeni Tələbə / Yeni İmtahan</button>
+        <button id="backToStartFromResultBtn" type="button" class="secondary">Giriş Ekranına Qayıt</button>
+      </div>
+      <div id="resultBreakdown"></div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCdLAxrvFKnWxTdOEI98bV9nG9M_y-XBgo",
+      authDomain: "komputer-inzibatcilari.firebaseapp.com",
+      databaseURL: "https://komputer-inzibatcilari-default-rtdb.firebaseio.com",
+      projectId: "komputer-inzibatcilari",
+      storageBucket: "komputer-inzibatcilari.firebasestorage.app",
+      messagingSenderId: "624237195077",
+      appId: "1:624237195077:web:b760da8d53cb4dd98cd82c",
+      measurementId: "G-8NNBTN37BK"
+    };
+
+    let db = null;
+    try {
+      if (window.firebase && firebaseConfig.databaseURL) {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        db = firebase.database();
+      }
+    } catch (err) {
+      console.error("Firebase init error:", err);
+    }
+
+    const ADMIN_PASSWORD = "Namiq62647)";
+    const STORAGE_KEY = "ki_exam_100_state_v6";
+    const SESSIONS_MAP_KEY = "ki_exam_100_sessions_v6";
+    const RESULTS_STORE_KEY = "ki_exam_100_results_v6";
+    const LEGACY_KEYS = [
+      "ki_exam_100_results_v5",
+      "ki_exam_100_results_v4",
+      "ki_exam_100_cloud_archive_v3"
+    ];
+    const DEFAULT_NAME = "Namiq Rüstəmov";
+    const DEFAULT_GROUP = "İnzibatçı";
+
+    const QUESTIONS = [{"id": 1, "m": "Proqram təminatının quraşdırılması", "q": "Kompüterdə prosessorun (CPU) və operativ yaddaşın (RAM) qarşılıqlı fəaliyyəti ilə bağlı hansı fikir doğrudur?", "o": ["CPU əmrləri icra edir və məlumatları emal edir, RAM isə işləyən proqram və məlumatları müvəqqəti saxlayır.", "CPU məlumatları daimi saxlayır, RAM isə bütün hesablama əməliyyatlarını yerinə yetirir.", "RAM əmrləri icra edir, CPU isə yalnız məlumatları yaddaşa ötürür.", "CPU yalnız xarici yaddaş qurğuları ilə işləyir, RAM isə məlumatları çap edir."]}, {"id": 2, "m": "Proqram təminatının quraşdırılması", "q": "Ana platanın (Motherboard) kompüter sistemində əsas funksiyası hansıdır?", "o": ["Kompüterin əsas aparat komponentləri arasında fiziki əlaqəni və məlumat mübadiləsini təmin etmək.", "Bütün məlumatları uzunmüddətli yaddaşda saxlamaq.", "Qrafik təsvirləri emal edərək monitora ötürmək.", "Elektrik enerjisini prosessorun hesablamalarına çevirmək."]}, {"id": 3, "m": "Proqram təminatının quraşdırılması", "q": "SSD və RAM yaddaş qurğularının əsas fərqi hansı variantda düzgün izah edilmişdir?", "o": ["SSD məlumatları enerji kəsildikdə də saxlayır, RAM isə enerji kəsildikdə müvəqqəti məlumatları itirir.", "SSD yalnız müvəqqəti məlumat saxlayır, RAM isə məlumatları daimi qoruyur.", "Hər iki yaddaş növü enerji kəsildikdə bütün məlumatları itirir", "RAM məlumatları daimi saxlayır, SSD isə yalnız proqramların icrası üçün istifadə olunur."]}, {"id": 4, "m": "Proqram təminatının quraşdırılması", "q": "Prosessorun keş yaddaşının (Cache Memory) əsas funksiyası nədir?", "o": ["Prosessorun tez-tez istifadə etdiyi məlumat və əmrlərə daha sürətli çıxışını təmin etmək.", "Kompüterdə bütün faylların ehtiyat nüsxəsini yaratmaq", "Operativ yaddaşın fiziki tutumunu artırmaq.", "Kompüterin elektrik enerjisini tənzimləmək."]}, {"id": 5, "m": "Proqram təminatının quraşdırılması", "q": "Qrafik prosessorun (GPU-Graphics Processing Unit) əsas vəzifəsi hansı variantda düzgün göstərilmişdir?", "o": ["Çoxsaylı  nüvələr hesabına paralel riyazi hesablamalar apararaq vektor və həndəsi məlumatları rast təsvirlərə (piksellərə) çevirmək və kadrların render prosesini sürətləndirmək.", "Əməliyyat sisteminin nüvə proseslərini idarə etmək, giriş-çıxış qurğuları arasında kəsilmələri tənzimləmək və ardıcıl məntiqi əməliyyatları yüksək tezliklə yerinə yetirmək.", "Sistemin müvəqqəti emal olunan maşın kodlarını və aktiv tətbiqlərin verilənlərini enerji kəsilənə qədər yüksək sürətdə buferləşdirərək saxlamaq.", "Rəqəmsal audio siqnalları analoq dalğalara çevirmək və şifrələnmiş şəbəkə paketlərinin marşrutlaşdırılmasını aparat səviyyəsində təmin etmək."]}, {"id": 6, "m": "Proqram təminatının quraşdırılması", "q": "RGB (255, 255, 255) nədir?", "o": ["Ağ", "Qara", "Boz", "Mavi"]}, {"id": 7, "m": "Proqram təminatının quraşdırılması", "q": "2 düym neçə sm-dir?", "o": ["5,08 sm", "8,05 sm", "5 sm", "5,05 sm"]}, {"id": 8, "m": "Proqram təminatının quraşdırılması", "q": "RGB (255, 0, 0) hansı rəngi göstərir?", "o": ["Qırmızı", "Yaşıl", "Mavi", "Ağ"]}, {"id": 9, "m": "Proqram təminatının quraşdırılması", "q": "Təsvirin ölçüləri 3 düym ölçüsündə. Realıqda neçə santımetrdir?", "o": ["7,62 sm", "8,62 sm", "6,72 sm", "5,72 sm"]}, {"id": 10, "m": "Proqram təminatının quraşdırılması", "q": "Autentifikasiya Təhlükəsizliyi və Brauzer Hücum vektorları.İstifadəçi sessiyasını idarə etmək üçün JWT(JSON Web Token) tokeninin brauzerdə localStorage əvəzinə HttpOnly, Secure an SameSite=Strict bayraqlı Cookie-də saxlanılmasının əsas arxitektur səbəbi nədir?", "o": ["HttpOnly bayrağı tokenin JavaScript (document.cookie) vasitəsilə oxumasının qarşısını alaraq XSS(Cross-Site Scripting) hücumları zamanı tokenin oğurlanmasını əngəlləyir, SameSite isə CSRF(Cross-Site Request Forgery) riskini minimuma endirir.", "localStorage yalnız 5 KB məlumat saxlaya bildiyi üçün böyük həcmli JWT tokenləri oraya yerləşmir", "Cookie-lər server tərəfində simmetrik şifrələndiyi üçün HTTPS protokoluna ehtiyac qalmır", "localStorage hər HTTP sorğusunda avtomatk olaraq Authorization  başlığına (header əlavə olunduğu üçün şəbəkə trafikini yükləyir."]}, {"id": 11, "m": "Proqram təminatının quraşdırılması", "q": "Brauzerdə HTML səhifəsinin elementlərinin vizual tərtibatını, rənglərini, şriftlərini və müxtəlif ekran ölçülərinə uyğunlaşmasını (responsive dizayn) hansı texnologiya təmin edir?", "o": ["CSS", "SQL", "Node.js", "REST API"]}, {"id": 12, "m": "Proqram təminatının quraşdırılması", "q": "İstifadəçi veb-saytda giriş (login) düyməsini basdıqda daxil edilən parolun verilənlər bazasındakı qeydlə yoxlanılması və istifadəçi sessiyasının təsdiqlənməsi əsasən hansı tərəfdə icra olunur?", "o": ["Backend", "Frontend", "DOM ağacı", "CSS Grid"]}, {"id": 13, "m": "Proqram təminatının quraşdırılması", "q": "Unix/Linux sistemlərində geniş istifadə olunan .tar.gz formatının iş prinsipi hansı varianda düzgün izah edilmişdir ?", "o": ["tar əvvəlcə fayl və qovluqları metadataları (icazələr, sahiblik, zaman damğaları) ilə birlikdə vahid sıxlaşdırılmamış konteynerlərdə birləşdirilir, daha sonra gzip həmin vahid axını vahid axını DEFLATE alqoritmi ilə sıxlaşdırılır", "gz fayllları bloklara ayrılır, tar isə hər bir faylı müstəqil şəkildə  LZMA2 alqoritmi ilə sıxlaşdıraraq indeksləyr.", "tar alqoritmi faylları itkili (lossy) üsulla sıxlaşdırır, gz isə yalnız qovluq strukturunu və fayl icazələrini şifrələyir.", ".tar.gz yalnız Windows mühitində reyestr açarlarını arxivləşdirmək üçün nəzərdə tutulub və POSİX fayl icazələrini dəstəkləmir."]}, {"id": 14, "m": "Proqram təminatının quraşdırılması", "q": "Arxiv faylları məsələn, .zip və ya .rar) əsasən hansı məqsədlə istifadə olunur?", "o": ["Bir və ya bir neçə faylı bir yerdə toplamaq, ölçüsünü kiçiltmək və asan göndərmək üçün", "Yalnız bir faylın  ölçüsünü kiçiltmək və asan göndərmək üçün", "Brauzer tarixçəsini silmək və kompüteri ransomware-dən qorumaq üçün", "Yalnız şəkil və videoların həcmini kiçiltmək üçün."]}, {"id": 15, "m": "Proqram təminatının quraşdırılması", "q": "Vektor qrafikanın raster qrafikadan əsas üstünlüyü nədir?", "o": ["Keyfiyyət itirmədən miqyaslana bilir", "Daha az yaddaş tutur", "Daha çox rəng dəstəkləyir", "Daha sürətli açılır"]}, {"id": 16, "m": "Proqram təminatının quraşdırılması", "q": "CMYK hansı sahədə daha çox istifadə olunur?", "o": ["Çap işlərində", "Video montajda", "Oyunlarda", "Veb dizaynda"]}, {"id": 17, "m": "Proqram təminatının quraşdırılması", "q": "RGB modelində rənglər necə formalaşır?", "o": ["İşığın toplanması ilə (additive)", "Boyaların qarışması ilə", "Filtrlərlə", "Kölgə ilə"]}, {"id": 18, "m": "Proqram təminatının quraşdırılması", "q": "DPI və PPI arasındakı fərq nədir?", "o": ["DPI çap, PPI ekran üçün istifadə olunur", "Eyni anlayışdır", "DPI video üçündür", "PPI printer üçündür"]}, {"id": 19, "m": "Proqram təminatının quraşdırılması", "q": "Excel-də A1=70. =IF(A1>=50,\"Keçdi\",\"Kəsildi\") nəticəsi?", "o": ["Keçdi", "Kəsildi", "75", "Xəta"]}, {"id": 20, "m": "Proqram təminatının quraşdırılması", "q": "Açıq kodlu (Open Source) proqram nədir?", "o": ["Kodu hamıya açıq olan, istəyən şəxsin baxıb dəyişdirə bildiyi proqram-məs (Linux)", "Qapalı mənbəli proqram", "Yalnız pulla satılan proqram", "Yalnız bir istifadəçi üçün nəzərdə tutulan proqram"]}, {"id": 21, "m": "Proqram təminatının quraşdırılması", "q": "Mesh topologiyasında əlaqə sayı çox olur, səbəb?", "o": ["Hər cihaz bir-birinə bağlıdır", "Tək kabel", "Router yoxdur", "Switch yoxdur"]}, {"id": 22, "m": "Proqram təminatının quraşdırılması", "q": "Star topologiyasında hansı qurğu əsasdır?", "o": ["Switch", "Router", "Hub", "Navigator"]}, {"id": 23, "m": "Proqram təminatının quraşdırılması", "q": "Bus topologiyası hansı kabeldən istifadə edir?", "o": ["Koaksal", "HDMI", "USB", "VGA"]}, {"id": 24, "m": "Proqram təminatının quraşdırılması", "q": "Mesh topologiyası harada istifadə olunur?", "o": ["Böyük və etibarlılığının vacib olduğu şəbəkələrdə", "Kiçik və etibarlılığının vacib olduğu şəbəkələrdə", "Kiçik müəssilərdə", "Ev şəbəkəsində"]}, {"id": 25, "m": "Proqram təminatının quraşdırılması", "q": "Star topologiyası nəyi artırır?", "o": ["Etibarlılığı", "Limitləri", "Xətanı", "Qiyməti"]}, {"id": 26, "m": "Proqram təminatının quraşdırılması", "q": "Kompüter şəbəkələrində topologiyaların quruluşu və məlumat ötürülməsi xüsusiyyətləri nəzərə alınmaqla, aşağıdakı vəziyyətlərdən hansında ulduz (Star) topologiyasının mərkəzi qurğusunun sıradan çıxması bütün şəbəkənin fəaliyyətini dayandırır, lakin bir kompüterin və ya ona gedən kabelin sıradan çıxması digər kompüterlərin əlaqəsinə təsir etmir?", "o": ["Bütün kompüterlərin ayrıca kabel vasitəsilə mərkəzi kommutatora (Switch) qoşulduğu və məlumat mübadiləsinin həmin mərkəzi qurğu üzərindən həyata keçirildiyi topologiyada", "Bütün kompüterlərin vahid magistral kabelə qoşulduğu və məlumatların ümumi ötürmə mühitindən istifadə etdiyi topologiyada", "Hər bir kompüterin iki qonşu kompüterlə əlaqələndirildiyi və məlumatların halqa boyunca ötürüldüyü topologiyada", "Hər bir kompüterin digər bütün kompüterlərlə birbaşa əlaqəyə malik olduğu və alternativ ötürmə yollarının mövcud olduğu topologiyada"]}, {"id": 27, "m": "Proqram təminatının quraşdırılması", "q": "Ring topologiyası hansı formada çalışır?", "o": ["Halqa", "Xətt", "Kvadrat", "Üçbucaq"]}, {"id": 28, "m": "Proqram təminatının quraşdırılması", "q": "Bus topologiyasında xəta nəticəsi?", "o": ["Şəbəkə dayanır", "Sürət artır", "Heç bir dəyişiklik olmur", "Wi-Fi açılır"]}, {"id": 29, "m": "Proqram təminatının quraşdırılması", "q": "Kompüterdə eyni vaxtda bir neçə proqram işlədilir. RAM yaddaşının həcmi artırıldıqda sistemin məhsuldarlığına təsir edən əsas amil hansıdır?", "o": ["Eyni vaxtda daha çox proqram və məlumatın operativ yaddaşda saxlanılmasına imkan yaranır, diskə müraciət ehtiyacı azala bilər.", "Prosessorun takt tezliyi avtomatik olaraq artır.", "Daimi yaddaş qurğusunun (SSD) fiziki tutumu genişlənir", "Videokartın qrafik emal sürəti mütləq iki dəfə artır."]}, {"id": 30, "m": "Proqram təminatının quraşdırılması", "q": "Prosessor tez-tez istifadə etdiyi məlumatları daha sürətli əldə etmək üçün keş yaddaşından istifadə edir. L1, L2 və L3 keş yaddaşları ilə bağlı hansı fikir doğrudur", "o": ["Prosessor tez-tez istifadə etdiyi məlumatları daha sürətli əldə etmək üçün keş yaddaşından istifadə edir. L1, L2 və L3 keş yaddaşları ilə bağlı hansı fikir doğrudur", "L3 keş yaddaşı həmişə L1-dən daha sürətlidir və daha kiçik tutuma malikdir.", "Keş yaddaşı yalnız kompüter söndürüldükdə məlumatları qorumaq üçün istifadə edilir.", "Keş yaddaşı əməliyyat sisteminin quraşdırıldığı əsas yaddaş qurğusudur."]}, {"id": 31, "m": "Proqram təminatının quraşdırılması", "q": "Bir kompüterin IP ünvanı 192.168.10.25, alt şəbəkə maskası isə 255.255.255.0-dır. Bu şəbəkədə kompüterin şəbəkə ünvanı hansıdır?", "o": ["192.168.10.0", "192.168.10.25", "192.168.0.0", "255.255.255.0"]}, {"id": 32, "m": "Proqram təminatının quraşdırılması", "q": "Məlumatların etibarlılığını artırmaq üçün iki diskdə eyni məlumatların saxlanılması tələb olunur. Bu məqsədlə hansı RAID səviyyəsi istifadə edilir?", "o": ["RAID 1 – məlumatların güzgülənməsi (Mirroring).", "RAID 0 – məlumatların disklər arasında bölüşdürülməsi.", "RAID 5 – məlumatların paritet informasiyası ilə saxlanılması.", "RAID 6 – ikiqat paritet informasiyasından istifadə."]}, {"id": 33, "m": "Proqram təminatının quraşdırılması", "q": "İstifadəçi brauzerin ünvan sətrinə www.example.com yazır. Kompüter həmin domen adına uyğun IP ünvanını müəyyən etmək üçün hansı xidmətdən istifadə edir?", "o": ["DNS – domen adlarını IP ünvanlarına çevirmək üçün istifadə olunur.", "DHCP – domen adlarını MAC ünvanlarına çevirmək üçün istifadə olunur.", "FTP – domen adlarını IP ünvanlarına çevirmək üçün istifadə olunur.", "SMTP – domen adlarını şəbəkə ünvanlarına çevirmək üçün istifadə olunur."]}, {"id": 34, "m": "Proqram təminatının quraşdırılması", "q": "Real vaxt rejimində video yayımı həyata keçirən tətbiqdə bəzi paketlərin itirilməsi mümkündür, lakin gecikmənin minimum olması vacibdir. Hansı nəqliyyat protokolu bu məqsəd üçün daha uyğun ola bilər?", "o": ["UDP – bağlantı yaratmadan məlumat ötürür və TCP ilə müqayisədə daha az əlavə nəzarət mexanizminə malikdir.", "TCP – hər bir paketin çatdırılmasını təsdiqləmədən ötürür", "FTP – real vaxt rejimində məlumat paketlərini marşrutlaşdırır.", "SMTP – video məlumatlarını ötürmək üçün nəzərdə tutulmuş nəqliyyat protokoludur."]}, {"id": 35, "m": "Proqram təminatının quraşdırılması", "q": "Şəbəkə vasitəsilə göndərilən məlumatın marşrutlaşdırılması, məntiqi ünvanlaşdırılması və müxtəlif şəbəkələr arasında ötürülməsi OSI modelinin hansı səviyyəsinin əsas funksiyasıdır?", "o": ["Şəbəkə səviyyəsi (Network Layer).", "Nəqliyyat səviyyəsi (Transport Layer).", "Kanal səviyyəsi (Data Link Layer).", "Tətbiqi səviyyə (Application Layer)."]}, {"id": 36, "m": "Proqram təminatının quraşdırılması", "q": "Kompüterdə fiziki RAM yaddaşı tam dolduqda əməliyyat sistemi diskdəki müəyyən sahədən əlavə yaddaş kimi istifadə edir. Bu mexanizm necə adlanır?", "o": ["Virtual yaddaş (Virtual Memory).", "Keş yaddaşı (Cache Memory).", "Daimi yaddaş (ROM).", "Registr yaddaşı (Register Memory)."]}, {"id": 37, "m": "Proqram təminatının quraşdırılması", "q": "Kompüter şəbəkəsində OSI modelinin üçüncü səviyyəsi hansı funksiyanı yerinə yetirir?", "o": ["Şəbəkələrarası marşrutlaşdırmanı və məntiqi ünvanlaşdırmanı təmin edir.", "Məlumatların fiziki kabel vasitəsilə ötürülməsini təmin edir.", "Tətbiqlər arasında məlumat mübadiləsini idarə edir.", "Məlumatların sıxılmasını və şifrələnməsini həyata keçirir."]}, {"id": 38, "m": "Proqram təminatının quraşdırılması", "q": "Kompüter sistemində RAID 1 texnologiyasının əsas məqsədi nədir?", "o": ["Məlumatların iki diskdə eyni vaxtda saxlanılması ilə ehtiyatlılığı təmin etmək.", "Məlumatları bir neçə disk arasında bölüşdürərək yazma sürətini artırmaq.", "Disklərin yaddaş tutumunu proqram vasitəsilə birləşdirmək.", "Prosessorun hesablama sürətini artırmaq."]}, {"id": 39, "m": "Proqram təminatının quraşdırılması", "q": "TCP protokolunu UDP protokolundan fərqləndirən əsas xüsusiyyət hansıdır?", "o": ["Məlumatların ardıcıllığını və etibarlı çatdırılmasını təmin etmək üçün əlaqə yönümlü mexanizmdən istifadə edir.", "Məlumatları yalnız lokal şəbəkə daxilində ötürür.", "Məlumatların ötürülməsində heç vaxt təkrar göndərmədən istifadə etmir.", "Yalnız simsiz şəbəkələrdə işləyir."]}, {"id": 40, "m": "Proqram təminatının quraşdırılması", "q": "Şəbəkə təhlükəsizliyi – Firewall\nMüəssisənin lokal şəbəkəsinə daxil olan və oradan çıxan trafikə müəyyən edilmiş qaydalar əsasında nəzarət etmək, icazəsiz bağlantıları bloklamaq üçün hansı texnologiyadan istifadə olunur?", "o": ["Firewall – şəbəkə trafikini təhlükəsizlik qaydalarına əsasən filtrləyir.", "DHCP – icazəsiz şəbəkə trafikini avtomatik şifrələyir.", "DNS – bütün zərərli proqramları kompüterdən silir.", "RAID – şəbəkəyə daxil olan paketləri analiz edərək bloklayır."]}, {"id": 41, "m": "Proqram təminatının quraşdırılması", "q": "Windows əməliyyat sistemində proqram cavab vermədikdə və istifadəçi onu bağlaya bilmədikdə hansı əməliyyat daha məqsədəuyğundur?", "o": ["Task Manager vasitəsilə həmin proqramın prosesini End Task əmri ilə dayandırmaq.", "Disk Management vasitəsilə sistem diskini deaktiv etmək.", "Device Manager vasitəsilə prosessoru söndürmək.", "Disk Cleanup vasitəsilə proqramın prosesini silmək."]}, {"id": 42, "m": "Proqram təminatının quraşdırılması", "q": "Kompüterə yeni SSD qoşulub, lakin File Explorer-də görünmür. Disk Management bölməsində disk Unallocated kimi göstərilir. Yeni bölmə yaratmaq üçün hansı əməliyyat aparılmalıdır?", "o": ["Unallocated sahədə New Simple Volume seçərək bölmə yaratmaq, formatlaşdırmaq və disk hərfi təyin etmək.", "Task Manager-də SSD prosesini End Task etmək.", "Device Manager-də prosessorun sürücüsünü yeniləmək.", "Windows Defender vasitəsilə diski skan etmək."]}, {"id": 43, "m": "Proqram təminatının quraşdırılması", "q": "Windows sistemində kompüterə qoşulmuş printerin yanında sarı nida işarəsi görünür. Bu vəziyyət ən çox nəyi göstərir?", "o": ["Qurğunun sürücüsü ilə bağlı problem və ya qurğunun düzgün işləməməsi ehtimalını", "Printerin yaddaşında kifayət qədər boş yer olduğunu.", "Kompüterin RAM yaddaşının avtomatik artdığını.", "Printerin şəbəkə sürətinin maksimum olduğunu."]}, {"id": 44, "m": "Proqram təminatının quraşdırılması", "q": "Windows sistemində müəyyən xidmətin (Service) avtomatik başlaması, lakin istifadəçinin həmin xidməti müvəqqəti dayandırmaq istəməsi halında hansı bölmədən istifadə edilməlidir?", "o": ["Services (services.msc) bölməsindən xidməti seçərək Stop əmrini vermək.", "Disk Management vasitəsilə sistem bölməsini silmək.", "File Explorer vasitəsilə Windows qovluğunu adlandırmaq.", "File Explorer vasitəsilə Windows qovluğunu adlandırmaq."]}, {"id": 45, "m": "Proqram təminatının quraşdırılması", "q": "Windows əməliyyat sistemində yeni proqram quraşdırıldıqdan sonra sistemdə problemlər yaranıb. İstifadəçi şəxsi sənədlərini silmədən əvvəlki sistem vəziyyətinə qayıtmaq istəyir. Hansı vasitə daha uyğundur?", "o": ["System Restore vasitəsilə əvvəlki bərpa nöqtəsinə qayıtmaq.", "Disk Cleanup vasitəsilə bütün sistem fayllarını silmək.", "Task Manager vasitəsilə bütün istifadəçi hesablarını bağlamaq.", "Device Manager vasitəsilə bütün qurğuları deaktiv etmək."]}, {"id": 46, "m": "Proqram təminatının quraşdırılması", "q": "Windows-da NTFS fayl sistemindən istifadə edilən diskdə istifadəçinin müəyyən qovluğa yalnız oxumaq hüququna malik olması tələb olunur. Hansı parametr tətbiq edilməlidir?", "o": ["Security bölməsində istifadəçiyə Read icazəsi vermək.", "Disk Management-də qovluğu Unallocated etmək.", "Task Manager-də istifadəçinin proseslərini artırmaq.", "Device Manager-də qovluğun sürücüsünü yeniləmək."]}, {"id": 47, "m": "Proqram təminatının quraşdırılması", "q": "Windows əməliyyat sistemində proqramların və sistem komponentlərinin konfiqurasiya parametrlərinin saxlanıldığı mərkəzləşdirilmiş verilənlər bazası hansıdır?", "o": ["Windows Registry.", "Task Scheduler.", "Disk Cleanup.", "Recycle Bin."]}, {"id": 48, "m": "Proqram təminatının quraşdırılması", "q": "Windows sistemində IP ünvanı, alt şəbəkə maskası və standart şlüz haqqında ətraflı məlumat əldə etmək üçün hansı əmr istifadə olunur?", "o": ["ipconfig /all", "format C:", "taskkill /im explorer.exe", "diskpart clean"]}, {"id": 49, "m": "Proqram təminatının quraşdırılması", "q": "İstifadəçi müəyyən proqramın hər gün avtomatik olaraq saat 09:00-da işə düşməsini istəyir. Windows-da hansı idarəetmə vasitəsindən istifadə etməlidir?", "o": ["Task Scheduler vasitəsilə gündəlik vaxt cədvəli üzrə tapşırıq yaratmaq.", "Device Manager vasitəsilə proqramın sürücüsünü dəyişmək.", "Disk Management vasitəsilə yeni bölmə yaratmaq.", "Windows Defender vasitəsilə proqramı karantinə almaq."]}, {"id": 50, "m": "Proqram təminatının quraşdırılması", "q": "Windows normal rejimdə açılarkən sürücü və ya proqram konfliktinə görə problemlər yaranır. Sistemi minimum sayda sürücü və xidmətlə başladaraq nasazlığı araşdırmaq üçün hansı rejim seçilməlidir?", "o": ["Safe Mode.", "Sleep Mode.", "Hibernate Mode.", "Airplane Mode."]}, {"id": 51, "m": "Proqram təminatının quraşdırılması", "q": "LAN şəbəkəsinin xüsusiyyətləri\nBir müəssisənin eyni binasında yerləşən 40 kompüter, printer və server vahid şəbəkədə birləşdirilib. Bu şəbəkənin əsas xüsusiyyəti hansıdır?", "o": ["Məhdud coğrafi ərazidə qurulan və lokal resursların paylaşılmasını təmin edən LAN şəbəkəsidir.", "Yalnız simsiz rabitə vasitəsilə işləyən qlobal şəbəkədir.", "Müxtəlif ölkələrdə yerləşən şəbəkələri birləşdirən WAN şəbəkəsidir.", "Yalnız simsiz rabitə vasitəsilə işləyən qlobal şəbəkədir."]}, {"id": 52, "m": "Proqram təminatının quraşdırılması", "q": "Bir şirkətin Bakı, Gəncə və İstanbul şəhərlərində yerləşən filialları vahid korporativ şəbəkədə birləşdirilib. Bu əlaqəni təmin edən şəbəkə növü hansıdır", "o": ["WAN – böyük coğrafi ərazilərdə yerləşən şəbəkələri birləşdirən geniş ərazi şəbəkəsidir.", "PAN – yalnız bir şəxsin şəxsi cihazlarını birləşdirən şəbəkədir.", "LAN – yalnız bir otaq daxilində işləyən şəbəkədir.", "CAN – yalnız bir kompüterin daxili komponentlərini birləşdirən şəbəkədir."]}, {"id": 53, "m": "Proqram təminatının quraşdırılması", "q": "Aşağıdakı fikirlərdən hansı LAN və WAN şəbəkələri arasındakı əsas fərqi düzgün ifadə edir?", "o": ["LAN məhdud coğrafi ərazini, WAN isə daha geniş coğrafi əraziləri əhatə edir.", "LAN yalnız optik kabellə, WAN isə yalnız simsiz texnologiya ilə işləyir.", "LAN internet tələb edir, WAN isə internetdən istifadə edə bilməz.", "LAN yalnız serverlərdən, WAN isə yalnız fərdi kompüterlərdən ibarət olur."]}, {"id": 54, "m": "Proqram təminatının quraşdırılması", "q": "Müəssisədəki LAN şəbəkəsinin internetə çıxışını təmin etmək və müxtəlif IP şəbəkələri arasında məlumat paketlərini ötürmək tələb olunur. Hansı qurğu əsas funksiyanı yerinə yetirir?", "o": ["Router – müxtəlif IP şəbəkələri arasında paketləri marşrutlaşdırır.", "Switch – müxtəlif şəbəkələr arasında IP marşrutlarını avtomatik müəyyənləşdirir.", "Repeater – IP ünvanlarını paylayır.", "Hub – məlumat paketlərinin ən optimal marşrutunu seçir."]}, {"id": 55, "m": "Proqram təminatının quraşdırılması", "q": "Bir şirkətin Bakıdakı ofisi ilə xarici ölkədə yerləşən filialı arasında məlumat ötürülməsi zamanı gecikmə yüksəkdir. Bu vəziyyətin əsas səbəblərindən biri hansıdır?", "o": ["Böyük coğrafi məsafə, ötürmə marşrutları və aralıq şəbəkə qurğuları gecikməni artıra bilər.", "WAN şəbəkələrində məlumatlar heç vaxt paketlərə bölünmür.", "LAN şəbəkəsində MAC ünvanlarının mövcud olmaması.", "WAN şəbəkələrində router qurğularının istifadə edilməməsi."]}, {"id": 56, "m": "Proqram təminatının quraşdırılması", "q": "Şirkət əməkdaşı evdən işləyərkən müəssisənin daxili LAN resurslarına təhlükəsiz şəkildə qoşulmaq istəyir. Hansı texnologiyadan istifadə etmək daha məqsədəuyğundur?", "o": ["VPN – internet üzərindən şifrələnmiş bağlantı yaradaraq uzaqdan təhlükəsiz giriş təmin edir.", "Hub – uzaq kompüterə avtomatik IP ünvanı verir.", "Repeater – məlumatları şifrələyərək internetə çıxarır.", "Bluetooth – müəssisənin bütün filiallarını birləşdirir."]}, {"id": 57, "m": "Proqram təminatının quraşdırılması", "q": "Müəssisə öz daxili məlumat sistemini yalnız əməkdaşları üçün əlçatan edir, lakin müəyyən məlumatları tərəfdaş şirkətlərlə də təhlükəsiz paylaşmaq istəyir. Bu halda hansı yanaşma düzgündür?", "o": ["Daxili sistem Intranet, səlahiyyət verilmiş tərəfdaşlara açılan məhdud giriş isə Extranet adlanır.", "Hər iki sistem yalnız internet provayderləri tərəfindən idarə olunur.", "Intranet yalnız qlobal internetə açıq olur, Extranet isə tamamilə oflayn işləyir.", "Intranet və Extranet eyni anlayışdır və aralarında fərq yoxdur."]}, {"id": 58, "m": "Proqram təminatının quraşdırılması", "q": "Bir müəssisədə eyni fiziki LAN infrastrukturu üzərində Mühasibatlıq, İnsan Resursları və İT şöbələrinin şəbəkə trafikini məntiqi olaraq bir-birindən ayırmaq tələb olunur. Hansı texnologiyadan istifadə edilməlidir?", "o": ["VLAN – vahid fiziki şəbəkəni məntiqi olaraq ayrı-ayrı yayım domenlərinə bölür.", "WAN – bütün kompüterlərin fiziki məsafəsini azaldır.", "DNS – kompüterləri şöbələrə görə avtomatik qruplaşdırır.", "FTP – lokal şəbəkədə trafik bölmələri yaradır."]}, {"id": 59, "m": "Proqram təminatının quraşdırılması", "q": "Windows əməliyyat sistemində istifadəçi hesablarının idarə edilməsində (User Account Control – UAC) əsas məqsəd nədir?", "o": ["İcazəsiz dəyişikliklərin qarşısını almaq və inzibati səlahiyyət tələb edən əməliyyatları təsdiqləmək.", "Kompüterin operativ yaddaşının həcmini avtomatik artırmaq.", "Sərt diskin fiziki nasazlıqlarını aradan qaldırmaq.", "Şəbəkənin ötürmə sürətini yüksəltmək."]}, {"id": 60, "m": "Proqram təminatının quraşdırılması", "q": "Bir şəhərin müxtəlif rayonlarında yerləşən dövlət müəssisələri yüksək sürətli rabitə infrastrukturu vasitəsilə birləşdirilir. Bu şəbəkə növü hansıdır?", "o": ["MAN – şəhər miqyaslı şəbəkədir və LAN şəbəkələrini şəhər daxilində birləşdirə bilər.", "PAN – şəxsi cihazlar arasında qısa məsafəli şəbəkədir.", "SAN – yalnız printerlər arasında yaradılan şəbəkədir.", "WLAN – yalnız kabel vasitəsilə yaradılan qlobal şəbəkədir."]}, {"id": 61, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Kompüter laboratoriyasında işçi elektrik naqilinin izolyasiyasının zədələndiyini aşkar edir. Bu zaman əməyin mühafizəsi baxımından ən düzgün davranış hansıdır?", "o": ["Avadanlığın istifadəsini dayandırmaq, təhlükəli sahəyə müdaxiləni məhdudlaşdırmaq və məsul şəxsə məlumat vermək.", "Naqili izolyasiya lentilə örtərək işi davam etdirmək.", "Nasazlığı yalnız iş günü bitdikdən sonra bildirmək.", "Avadanlığı aşağı güclə işlətmək."]}, {"id": 62, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İşəgötürən işçiləri kompüter avadanlıqları ilə təmin edib, lakin təhlükəsizlik təlimatı keçməyib. Bu vəziyyət necə qiymətləndirilməlidir?", "o": ["İşəgötürən əməyin mühafizəsi üzrə öhdəliklərini tam yerinə yetirməyib.", "İşəgötürən bütün öhdəliklərini yerinə yetirib.", "İşəgötürən bütün öhdəliklərini yerinə yetirib.", "Təlimat yalnız rəhbər vəzifələrdə çalışanlara aiddir."]}, {"id": 63, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Əmək Məcəlləsinin 215-ci maddəsi hansı məsələyə aiddir?", "o": ["İşəgötürənin əməyin mühafizəsi üzrə vəzifələrinə.", "İşçinin illik məzuniyyət müddətinə.", "Əməkhaqqının hesablanması qaydalarına.", "Əmək müqaviləsinin müddətinə."]}, {"id": 64, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İT laboratoriyasında kompüterlərin havalandırma dəlikləri sənədlərlə örtülüb və avadanlıqlar həddindən artıq qızır. Əsas təhlükə hansıdır?", "o": ["Avadanlığın həddindən artıq qızması nəticəsində yanğın və texniki nasazlıq riskinin artması.", "Monitorun təsvir ölçüsünün avtomatik azalması.", "İnternet bağlantısının sürətinin artması.", "Operativ yaddaşın avtomatik genişlənməsi."]}, {"id": 65, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İşçi iş yerində təhlükəli vəziyyət aşkar etdikdə hansı hüquqa malikdir?", "o": ["Təhlükə barədə məlumat vermək və qanunvericiliklə nəzərdə tutulmuş qaydada təhlükəsiz əmək şəraiti tələb etmək.", "Təhlükəni gizlətmək.", "Avadanlığın nasazlığını öz hesabına aradan qaldırmaq məcburiyyətində olmaq.", "Rəhbərliyin icazəsi olmadan elektrik qurğularını təmir etmək."]}, {"id": 66, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Kompüter laboratoriyasında yanğın təhlükəsi yarandıqda hansı prinsip əsas götürülməlidir?", "o": ["İnsanların təhlükəsizliyini təmin etmək, xəbərdarlıq etmək və təxliyə qaydalarına əməl etmək.", "Əvvəlcə bütün kompüterləri söndürüb məlumatları saxlamaq.", "Avadanlıqları otaqdan çıxarmağa çalışmaq.", "Yanğının səbəbini müəyyənləşdirmədən işə davam etmək."]}, {"id": 67, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Əmək Məcəlləsinin 216-cı maddəsi əsasən hansı öhdəlikləri müəyyən edir?", "o": ["İşçilərin əməyin mühafizəsi üzrə vəzifələrini.", "İşəgötürənin vergi öhdəliklərini", "Müəssisənin maliyyə hesabatlarını.", "İşçilərin ixtisas dərəcələrinin müəyyən edilməsini."]}, {"id": 68, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İşçi monitor qarşısında uzun müddət fasiləsiz işləyir və iş yerinin düzgün təşkil edilməməsi nəticəsində fiziki narahatlıq yaranır. Bu problemin qarşısının alınması hansı sahəyə aiddir?", "o": ["Ergonomik təhlükəsizlik.", "Şəbəkə təhlükəsizliyi.", "Kriptoqrafiya.", "Verilənlər bazasının idarə edilməsi."]}, {"id": 69, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İşəgötürən təhlükəli avadanlıqdan istifadəni dayandırmadan işçilərdən işi davam etdirməyi tələb edir. Bu yanaşmanın əsas hüquqi problemi nədir?", "o": ["İşəgötürənin təhlükəsiz əmək şəraiti yaratmaq öhdəliyinə zidd olması.", "İşçinin iş vaxtının azaldılması.", "İşçinin məzuniyyət hüququnun pozulması.", "Müəssisənin kompüter yaddaşının azalması."]}, {"id": 70, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İş yerində elektrik avadanlıqlarının torpaqlanmasının əsas məqsədi nədir?", "o": ["Elektrik sızması zamanı elektrik vurması riskini azaltmaq.", "Kompüterin prosessor sürətini artırmaq.", "İnternet bağlantısını qorumaq.", "Monitorun parlaqlığını tənzimləmək"]}, {"id": 71, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İşəgötürən işçilərə təhlükəsizlik qaydalarını izah edir, lakin qoruyucu vasitələri təmin etmir. Bu halda hansı nəticə doğrudur?", "o": ["Təhlükəsizlik üzrə öhdəliklər yalnız təlimatlandırma ilə məhdudlaşmır; tələb olunan təhlükəsiz şərait və vasitələr də təmin edilməlidir.", "Təlimat keçirildiyinə görə bütün öhdəliklər yerinə yetirilmiş sayılır.", "Qoruyucu vasitələr yalnız işçinin şəxsi seçiminə bağlıdır.", "Bu məsələ əmək qanunvericiliyinə aid deyil."]}, {"id": 72, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Əməyin mühafizəsi sisteminin əsas məqsədi hansıdır?", "o": ["İşçilərin həyatını və sağlamlığını qorumaq, istehsalat xəsarətlərinin və peşə xəstəliklərinin qarşısını almaq.", "Yalnız müəssisənin gəlirlərini artırmaq.", "İşçilərin iş saatlarını artırmaq.", "Kompüterlərin texniki göstəricilərini yüksəltmək."]}, {"id": 73, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Təhlükəsizlik. Trojan proqramlarının əsas xüsusiyyəti nədir?", "o": ["Özünü faydalı proqram kimi göstərir", "Şəkil yaradır", "Musiqi oynadır", "Fayl sıxır"]}, {"id": 74, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Kompüter laboratoriyasında işçi elektrik cihazını yaş əllə elektrik şəbəkəsindən ayırmağa çalışır. Bu davranış niyə təhlükəlidir?", "o": ["Elektrik cərəyanının insan bədənindən keçməsi riskini artırır.", "Kompüterin operativ yaddaşını silir.", "Şəbəkənin IP ünvanını dəyişir.", "Monitorun təsvir keyfiyyətini azaldır."]}, {"id": 75, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Əmək qanunvericiliyinə və əməyin mühafizəsi tələblərinə dövlət nəzarətini hansı qurum həyata keçirir?", "o": ["Dövlət Əmək Müfəttişliyi Xidməti.", "Dövlət Gömrük Komitəsi.", "Mərkəzi Bank.", "Dövlət Statistika Komitəsi."]}, {"id": 76, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İş yerində işıqlandırmanın qeyri-kafi olması hansı riskə səbəb ola bilər?", "o": ["Göz yorğunluğuna, görmə gərginliyinə və iş zamanı səhvlərin artmasına.", "Prosessorun hesablama sürətinin artmasına.", "Kompüterin yaddaş tutumunun azalmasına", "Şəbəkə protokollarının dəyişməsinə."]}, {"id": 77, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İşçi təhlükəsizlik təlimatında göstərilən qaydaları pozaraq avadanlıqdan təyinatı üzrə istifadə etmir. Bu halda hansı prinsip pozulur?", "o": ["İşçinin əməyin mühafizəsi qaydalarına riayət etmək vəzifəsi.", "İşəgötürənin vergi ödəmək vəzifəsi.", "İşçinin məzuniyyət hüququ.", "Müəssisənin maliyyə hesabatı prinsipi."]}, {"id": 78, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İT laboratoriyasında yanğınsöndürmə vasitələrinin mövcud olmasının əsas məqsədi nədir?", "o": ["Yanğın təhlükəsi zamanı müvafiq qaydalara uyğun ilkin müdaxilə imkanını təmin etmək.", "Elektrik avadanlıqlarının sürətini artırmaq.", "Otağın temperaturunu daimi azaltmaq.", "Kompüterlərin tozlanmasının qarşısını almaq."]}, {"id": 79, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Kompüter laboratoriyasında elektrik uzadıcılarına normadan artıq sayda cihaz qoşulub. Bu vəziyyətin əsas təhlükəsi nədir?", "o": ["Elektrik xəttinin həddindən artıq yüklənməsi, qızma və yanğın riskinin yaranması.", "Kompüterin ekran ölçüsünün böyüməsi", "Faylların avtomatik sıxılması", "Əməliyyat sisteminin yenilənməsi."]}, {"id": 80, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Əməyin mühafizəsi üzrə təlimatlandırmanın əsas funksiyası hansıdır?", "o": ["İşçiləri təhlükələr, təhlükəsiz iş üsulları və fövqəladə hallarda davranış qaydaları ilə tanış etmək.", "İşçilərin əməkhaqqını müəyyənləşdirmək.", "Kompüter proqramlarının lisenziyasını yoxlamaq.", "Müəssisənin internet sürətini ölçmək."]}, {"id": 81, "m": "İKT", "q": "Dizayner reklam posterini həm veb-saytda, həm də çap məhsulunda istifadə etmək istəyir. Hansı yanaşma daha düzgündür?", "o": ["Ekran üçün RGB, çap üçün isə CMYK rəng modelindən istifadə etmək.", "Hər iki halda yalnız RGB istifadə etmək.", "Hər iki halda yalnız CMYK istifadə etmək.", "Hər iki halda rəng modelini nəzərə almamaq."]}, {"id": 82, "m": "İKT", "q": "Windows 10-da ekran görüntüsü almaq üçün klaviatura qisayolun seçin", "o": ["Win + Print Screen", "Ctrl + P", "Alt + Z", "Shift + S"]}, {"id": 83, "m": "İKT", "q": "Brauzerdə yeni tab üçün əlçatan kombinasiyanı seçin", "o": ["Ctrl + T", "Ctrl + Y", "Alt + K", "Shift + L"]}, {"id": 84, "m": "İKT", "q": "Brauzerdə açılan tab bağlamaq üçün olan kombinasıyanı göstər", "o": ["Ctrl + W", "Ctrl + P", "Ctrl + J", "Alt + W"]}, {"id": 85, "m": "İKT", "q": "Fayl sistemi 4 KB klaster ölçüsündən istifadə edir. Ölçüsü 10 KB olan fayl diskdə neçə KB yer tutacaq?", "o": ["12 KB", "10 KB", "14 KB", "16 KB"]}, {"id": 86, "m": "İKT", "q": "Diskdə klasterin ölçüsü 8 KB, faylın ölçüsü isə 33 KB-dır. Fayl neçə klasterdə yerləşdiriləcək və ümumilikdə neçə KB yer tutacaq?", "o": ["5 klaster, 40 KB", "4 klaster, 32 KB", "6 klaster, 48 KB", "5 klaster, 33 KB"]}, {"id": 87, "m": "İKT", "q": "Klaster ölçüsü 4 KB olan diskdə hər biri 1 KB ölçüsündə 6 fayl saxlanılır. Faylların diskdə tutduğu ümumi yer nə qədərdir?", "o": ["24 KB", "6 KB", "12 KB", "16 KB"]}, {"id": 88, "m": "İKT", "q": "Klaster ölçüsünün böyük seçilməsinin əsas mənfi cəhəti hansıdır?", "o": ["Kiçik fayllarda istifadə olunmayan disk sahəsinin artması.", "Faylların avtomatik silinməsi.", "Operativ yaddaşın azalması.", "Prosessorun sürətinin aşağı düşməsi."]}, {"id": 89, "m": "İKT", "q": "İşçiyə bankın təhlükəsizlik əməkdaşı adından zəng edilir və hesab məlumatları tələb olunur. Bu hücum növü necə adlanır?", "o": ["Vishing", "Phishing", "Smishing", "Spoofing"]}, {"id": 90, "m": "İKT", "q": "İstifadəçiyə saxta bank səhifəsinə yönləndirən elektron məktub göndərilir. Məqsəd onun giriş məlumatlarını əldə etməkdir. Bu hansı hücum növüdür?", "o": ["Phishing", "Brute Force", "Spoofing", "Vishing"]}, {"id": 91, "m": "İKT", "q": "Sosial mühəndislik hücumlarından qorunmaq üçün ən düzgün yanaşma hansıdır?", "o": ["Şəxsiyyəti və sorğunun həqiqiliyini müstəqil kanalla yoxlamaq, şübhəli keçidlərə daxil olmamaq.", "Tanış görünən bütün məktubları açmaq.", "Şifrəni telefonla tələb edən şəxslərə təqdim etmək.", "SMS vasitəsilə gələn bütün keçidlərə etibar etmək."]}, {"id": 92, "m": "İKT", "q": "RGB modelindən CMYK modelinə keçidin əsas səbəbi nədir?", "o": ["Ekran üçün nəzərdə tutulmuş rəng modelini çap texnologiyasına uyğunlaşdırmaq.", "Şəklin piksel sayını artırmaq.", "Faylın ölçüsünü mütləq sıfıra endirmək.", "Şəklin ölçülərini dəyişmək."]}, {"id": 93, "m": "İKT", "q": "Ransomware hücumuna məruz qalmış kompüterdə fayllar açılmır və onların uzantıları dəyişdirilib. Bu vəziyyət nəyi göstərir?", "o": ["Faylların şifrələnmiş və əlçatmaz vəziyyətə gətirilmiş ola biləcəyini.", "Faylların avtomatik sıxıldığını.", "Kompüterin yaddaşının genişləndirildiyini.", "Monitorun təsvir ölçüsünün dəyişdiyini."]}, {"id": 94, "m": "İKT", "q": "NotPetya hücumunun geniş yayılmasının nəticələrindən biri nə olmuşdur?", "o": ["Müxtəlif ölkələrdə təşkilatların kompüter sistemlərinin və iş proseslərinin ciddi şəkildə pozulması.", "Bütün internet şəbəkələrinin sürətinin artması.", "Əməliyyat sistemlərinin avtomatik yenilənməsi.", "Kompüter viruslarının tamamilə yox olması."]}, {"id": 95, "m": "İKT", "q": "NotPetya niyə klassik ransomware-dən fərqləndirilir?", "o": ["Çünki fidyə tələb etməsinə baxmayaraq, məlumatların real bərpası əsas məqsəd və nəticə deyildi.", "Çünki yalnız reklam nümayiş etdirirdi.", "Çünki heç bir sistemə zərər vermirdi.", "Çünki yalnız mobil telefonlarda işləyirdi."]}, {"id": 96, "m": "İKT", "q": "Aşağıdakı İT terminlərini onların düzgün izahları ilə uyğunlaşdırın:\t\nTerminlər: 1.Software\n2.Hardware\n3.Malware\n4.Firmware\n5.Middleware\n\nİzahlar: a)Proqramlar arasında əlaqə yaradan vasitəçi proqram\nb)Kompüterin fiziki qurğuları\nc)Zərərli proqram təminatı\nd)Proqram təminatı\ne)Avadanlığın işləməsini idarə edən daxili proqram", "o": ["1-d, 2-b, 3-c, 4-e, 5-a", "1-b, 2-d, 3-e, 4-a, 5-c", "1-c, 2-a, 3-b, 4-d, 5-e", "1-e, 2-c, 3-a, 4-b, 5-d"]}, {"id": 97, "m": "İKT", "q": "Sıxılmış arxiv faylın  uzantısını göstər", "o": [".zip", ".png", ".mp4", ".html"]}, {"id": 98, "m": "İKT", "q": "Sistem bərpası üçün nə lazımdır?", "o": ["Backup", "Şrift", "Rəsm", "Zoom"]}, {"id": 99, "m": "İKT", "q": "Hücum öncəsi xəbərdarlıq olur?", "o": ["Çox vaxt olmur", "Hər zaman olur", "Mesaj gəlir", "Reklam düşür"]}, {"id": 100, "m": "İKT", "q": "Ən çox hansı istifadəçi hədəfdir?", "o": ["Təcrübəsiz", "Pro dizayner", "Ofis meneceri", "Konstruktor"]}];
+
+    let state = loadLocalState();
+    let adminRecordsCache = {};
+    let adminUnlocked = false;
+    let liveListenerRef = null;
+
+    function normalizePersonKey(name, group) {
+      const n = String(name || "").trim().toLowerCase().replace(/\s+/g, " ");
+      const g = String(group || "").trim().toLowerCase().replace(/\s+/g, " ");
+      return `${n}||${g}`;
+    }
+
+    function createAttemptId() {
+      return "att_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+    }
+
+    function defaultState() {
+      return {
+        studentName: DEFAULT_NAME,
+        studentGroup: DEFAULT_GROUP,
+        attemptId: "",
+        answers: {},
+        submitted: false,
+        pendingCloudSync: false,
+        lastReport: null
+      };
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState(),
+          ...parsed,
+          studentName: typeof parsed.studentName === "string" && parsed.studentName.trim() ? parsed.studentName.trim() : DEFAULT_NAME,
+          studentGroup: typeof parsed.studentGroup === "string" && parsed.studentGroup.trim() ? parsed.studentGroup.trim() : DEFAULT_GROUP,
+          answers: parsed.answers && typeof parsed.answers === "object" ? parsed.answers : {}
+        };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function loadSessionsMap() {
+      try {
+        const raw = localStorage.getItem(SESSIONS_MAP_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveSessionSnapshot(sess) {
+      if (!sess || !sess.studentName) return;
+      try {
+        const map = loadSessionsMap();
+        const key = normalizePersonKey(sess.studentName, sess.studentGroup);
+        map[key] = {
+          studentName: sess.studentName,
+          studentGroup: sess.studentGroup,
+          attemptId: sess.attemptId || createAttemptId(),
+          answers: sess.answers || {},
+          submitted: Boolean(sess.submitted),
+          pendingCloudSync: Boolean(sess.pendingCloudSync),
+          lastReport: sess.lastReport || null,
+          updatedAt: Date.now()
+        };
+        localStorage.setItem(SESSIONS_MAP_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        saveSessionSnapshot(state);
+      } catch (e) {}
+      updateSyncBadge();
+    }
+
+    function saveResultToLocalStore(report) {
+      if (!report || !report.attemptId) return;
+      try {
+        const raw = localStorage.getItem(RESULTS_STORE_KEY);
+        const store = raw ? JSON.parse(raw) : {};
+        store[report.attemptId] = report;
+        localStorage.setItem(RESULTS_STORE_KEY, JSON.stringify(store));
+      } catch (e) {}
+    }
+
+    function loadResultsFromLocalStore() {
+      const combined = {};
+      for (const k of [...LEGACY_KEYS, RESULTS_STORE_KEY]) {
+        try {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            for (const [id, rec] of Object.entries(parsed)) {
+              if (rec && typeof rec === "object") {
+                const keyId = rec.attemptId || id;
+                combined[keyId] = { attemptId: keyId, ...rec };
+              }
+            }
+          }
+        } catch (e) {}
+      }
+      return combined;
+    }
+
+    function updateSyncBadge() {
+      const el = document.getElementById("syncStatus");
+      if (!el) return;
+      if (!navigator.onLine) {
+        el.textContent = "Oflayn rejim — yerli yaddaş aktivdir";
+        el.style.background = "#451a03";
+        el.style.color = "#fcd34d";
+      } else if (state.pendingCloudSync) {
+        el.textContent = "Admin bazasına göndərilir...";
+        el.style.background = "#172554";
+        el.style.color = "#93c5fd";
+      } else {
+        el.textContent = "Avtomatik yaddaş aktivdir";
+        el.style.background = "#052e16";
+        el.style.color = "#86efac";
+      }
+    }
+
+    window.addEventListener("online", () => {
+      updateSyncBadge();
+      if (state.pendingCloudSync && state.lastReport) {
+        pushReportToFirebase(state.lastReport);
+      }
+    });
+    window.addEventListener("offline", updateSyncBadge);
+
+    function getShuffledOptions(qObj) {
+      const arr = qObj.o.map((text, idx) => ({ text, isCorrect: idx === 0 }));
+      let seed = qObj.id * 2654435761;
+      for (let i = arr.length - 1; i > 0; i--) {
+        seed = (seed ^ (seed >>> 15)) * 2246822519;
+        const j = Math.abs(seed) % (i + 1);
+        const tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      return arr;
+    }
+
+    function showExamScreen(screenName) {
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("examScreen").classList.add("hidden");
+      document.getElementById("studentResultScreen").classList.add("hidden");
+
+      if (screenName === "start") {
+        refreshStartScreenBanner();
+        document.getElementById("startScreen").classList.remove("hidden");
+      } else if (screenName === "exam") {
+        document.getElementById("examScreen").classList.remove("hidden");
+      } else if (screenName === "result") {
+        document.getElementById("studentResultScreen").classList.remove("hidden");
+      }
+    }
+
+    function refreshStartScreenBanner() {
+      const banner = document.getElementById("sessionInfoBanner");
+      if (!banner) return;
+      const ansCount = Object.keys(state.answers || {}).length;
+      if (state.attemptId && state.studentName) {
+        const statusText = state.submitted
+          ? "Tamamlanmış sessiya var"
+          : `Aktiv sessiya: ${ansCount} / ${QUESTIONS.length} cavab`;
+        banner.textContent = `Hazırkı tələbə: ${state.studentName} (${state.studentGroup}) — ${statusText}. Başqa tələbə üçün adı dəyişib "İmtahana Başla" basın.`;
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
+    }
+
+    function startExam(forceNewAttempt = false) {
+      const nameInputEl = document.getElementById("studentName");
+      const groupInputEl = document.getElementById("studentGroup");
+      const rawName = nameInputEl.value.trim();
+      const rawGroup = groupInputEl.value.trim() || DEFAULT_GROUP;
+
+      if (!rawName) {
+        nameInputEl.focus();
+        const notice = document.getElementById("startScreenNotice");
+        notice.textContent = "Zəhmət olmasa tələbənin Ad və Soyadını daxil edin.";
+        notice.classList.remove("hidden");
+        return;
+      }
+
+      document.getElementById("startScreenNotice").classList.add("hidden");
+      nameInputEl.value = rawName;
+      groupInputEl.value = rawGroup;
+
+      const targetKey = normalizePersonKey(rawName, rawGroup);
+      const currentKey = normalizePersonKey(state.studentName, state.studentGroup);
+      const sessionsMap = loadSessionsMap();
+
+      if (forceNewAttempt) {
+        state = {
+          studentName: rawName,
+          studentGroup: rawGroup,
+          attemptId: createAttemptId(),
+          answers: {},
+          submitted: false,
+          pendingCloudSync: false,
+          lastReport: null
+        };
+      } else if (targetKey !== currentKey) {
+        const existing = sessionsMap[targetKey];
+        if (existing && existing.attemptId && !existing.submitted) {
+          state = {
+            studentName: rawName,
+            studentGroup: rawGroup,
+            attemptId: existing.attemptId,
+            answers: existing.answers && typeof existing.answers === "object" ? { ...existing.answers } : {},
+            submitted: false,
+            pendingCloudSync: false,
+            lastReport: null
+          };
+        } else {
+          state = {
+            studentName: rawName,
+            studentGroup: rawGroup,
+            attemptId: createAttemptId(),
+            answers: {},
+            submitted: false,
+            pendingCloudSync: false,
+            lastReport: null
+          };
+        }
+      } else {
+        state.studentName = rawName;
+        state.studentGroup = rawGroup;
+        if (!state.attemptId || state.submitted) {
+          state.attemptId = createAttemptId();
+          state.answers = {};
+          state.submitted = false;
+          state.pendingCloudSync = false;
+          state.lastReport = null;
+        }
+      }
+
+      saveLocalState();
+      showExamScreen("exam");
+      renderAllQuestions();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function prepareNewStudentForm() {
+      const nameInput = document.getElementById("studentName");
+      const groupInput = document.getElementById("studentGroup");
+      nameInput.value = "";
+      groupInput.value = DEFAULT_GROUP;
+      const notice = document.getElementById("startScreenNotice");
+      notice.textContent = "Yeni tələbə üçün ad və soyad yazın, sonra 'İmtahana Başla / Davam Et' düyməsinə basın.";
+      notice.classList.remove("hidden");
+      showExamScreen("start");
+      setTimeout(() => nameInput.focus(), 40);
+    }
+
+    function backToStart() {
+      document.getElementById("studentName").value = state.studentName || "";
+      document.getElementById("studentGroup").value = state.studentGroup || DEFAULT_GROUP;
+      showExamScreen("start");
+    }
+
+    function resetCurrentSession() {
+      const currentName = document.getElementById("studentName").value.trim() || state.studentName || DEFAULT_NAME;
+      const currentGroup = document.getElementById("studentGroup").value.trim() || state.studentGroup || DEFAULT_GROUP;
+
+      state = {
+        studentName: currentName,
+        studentGroup: currentGroup,
+        attemptId: "",
+        answers: {},
+        submitted: false,
+        pendingCloudSync: false,
+        lastReport: null
+      };
+      try {
+        const map = loadSessionsMap();
+        delete map[normalizePersonKey(currentName, currentGroup)];
+        localStorage.setItem(SESSIONS_MAP_KEY, JSON.stringify(map));
+      } catch (e) {}
+      saveLocalState();
+
+      document.getElementById("studentName").value = currentName;
+      document.getElementById("studentGroup").value = currentGroup;
+      const notice = document.getElementById("startScreenNotice");
+      notice.textContent = `${currentName} üçün aktiv cavablar sıfırlandı.`;
+      notice.classList.remove("hidden");
+      showExamScreen("start");
+    }
+
+    function updateAnsweredLabels() {
+      const count = Object.keys(state.answers || {}).length;
+      const text = `Cavablandırılıb: ${count} / ${QUESTIONS.length}`;
+      const topEl = document.getElementById("answeredCounter");
+      const botEl = document.getElementById("bottomAnsweredInfo");
+      if (topEl) topEl.textContent = text;
+      if (botEl) botEl.textContent = `100 sualdan ${count} sualı cavablandırmısınız.`;
+    }
+
+    function renderAllQuestions() {
+      document.getElementById("activeStudentLabel").textContent =
+        `${state.studentName} (${state.studentGroup}) — Sessiya: ${state.attemptId}`;
+      updateAnsweredLabels();
+
+      const listEl = document.getElementById("allQuestionsList");
+      listEl.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+
+      QUESTIONS.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = "q_card_" + item.id;
+        if (state.answers[item.id] !== undefined) {
+          card.classList.add("answered");
+        }
+
+        const header = document.createElement("div");
+        header.className = "q-header";
+
+        const modTag = document.createElement("span");
+        modTag.className = "module-tag";
+        modTag.textContent = item.m;
+
+        const clearBtn = document.createElement("button");
+        clearBtn.type = "button";
+        clearBtn.className = "secondary small";
+        clearBtn.textContent = "Təmizlə";
+        clearBtn.addEventListener("click", () => {
+          delete state.answers[item.id];
+          saveLocalState();
+          updateAnsweredLabels();
+          card.classList.remove("answered");
+          card.querySelectorAll(`input[name="q_${item.id}"]`).forEach((inp) => {
+            inp.checked = false;
+          });
+        });
+
+        header.appendChild(modTag);
+        header.appendChild(clearBtn);
+        card.appendChild(header);
+
+        const qPre = document.createElement("pre");
+        qPre.className = "q-text";
+        qPre.textContent = `${item.id}. ${item.q}`;
+        card.appendChild(qPre);
+
+        const opts = getShuffledOptions(item);
+        const selectedIdx = state.answers[item.id];
+
+        opts.forEach((opt, idx) => {
+          const label = document.createElement("label");
+          label.className = "option";
+
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = `q_${item.id}`;
+          radio.checked = selectedIdx === idx;
+          radio.addEventListener("change", () => {
+            state.answers[item.id] = idx;
+            saveLocalState();
+            updateAnsweredLabels();
+            card.classList.add("answered");
+          });
+
+          const span = document.createElement("span");
+          const strong = document.createElement("strong");
+          strong.textContent = `${letters[idx]}) `;
+          span.appendChild(strong);
+          span.appendChild(document.createTextNode(opt.text));
+
+          label.appendChild(radio);
+          label.appendChild(span);
+          card.appendChild(label);
+        });
+
+        listEl.appendChild(card);
+      });
+    }
+
+    function buildDetailedReport() {
+      let correctCount = 0;
+      let wrongCount = 0;
+      let blankCount = 0;
+
+      const correctQuestions = [];
+      const wrongQuestions = [];
+      const blankQuestions = [];
+      const details = [];
+
+      QUESTIONS.forEach((item) => {
+        const chosenIdx = state.answers[item.id];
+        const correctText = item.o[0];
+        const opts = getShuffledOptions(item);
+
+        if (chosenIdx === undefined || !opts[chosenIdx]) {
+          blankCount++;
+          blankQuestions.push(item.id);
+          details.push({
+            id: item.id,
+            text: item.q,
+            status: "blank",
+            chosenText: "Boş buraxılıb",
+            correctText
+          });
+        } else {
+          const chosenObj = opts[chosenIdx];
+          if (chosenObj.isCorrect) {
+            correctCount++;
+            correctQuestions.push(item.id);
+            details.push({
+              id: item.id,
+              text: item.q,
+              status: "correct",
+              chosenText: chosenObj.text,
+              correctText
+            });
+          } else {
+            wrongCount++;
+            wrongQuestions.push({
+              id: item.id,
+              chosen: chosenObj.text,
+              correct: correctText
+            });
+            details.push({
+              id: item.id,
+              text: item.q,
+              status: "wrong",
+              chosenText: chosenObj.text,
+              correctText
+            });
+          }
+        }
+      });
+
+      const total = QUESTIONS.length;
+      const percent = ((correctCount / total) * 100).toFixed(1);
+
+      return {
+        attemptId: state.attemptId || createAttemptId(),
+        timestamp: new Date().toLocaleString("az-AZ"),
+        name: state.studentName,
+        group: state.studentGroup,
+        correctCount,
+        wrongCount,
+        blankCount,
+        total,
+        percent,
+        correctQuestions,
+        wrongQuestions,
+        blankQuestions,
+        details
+      };
+    }
+
+    function finishExam() {
+      const answeredCount = Object.keys(state.answers || {}).length;
+      if (!confirm(`100 sualdan ${answeredCount} sualı cavablandırmısınız. İmtahanı bitirmək istədiyinizə əminsiniz?`)) return;
+
+      if (!state.attemptId) {
+        state.attemptId = createAttemptId();
+      }
+      const report = buildDetailedReport();
+      state.submitted = true;
+      state.pendingCloudSync = true;
+      state.lastReport = report;
+      saveLocalState();
+      saveResultToLocalStore(report);
+
+      showExamScreen("result");
+      renderStudentResult(report);
+      pushReportToFirebase(report);
+
+      if (adminUnlocked) {
+        loadAdminResults();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function pushReportToFirebase(report) {
+      if (!db || !report || !report.attemptId) {
+        state.pendingCloudSync = false;
+        saveLocalState();
+        return;
+      }
+      db.ref("exam_results/" + report.attemptId)
+        .set(report)
+        .then(() => {
+          state.pendingCloudSync = false;
+          saveLocalState();
+          if (adminUnlocked) {
+            loadAdminResults();
+          }
+        })
+        .catch((err) => {
+          console.warn("Firebase write error:", err);
+          state.pendingCloudSync = false;
+          saveLocalState();
+        });
+    }
+
+    function renderStudentResult(report) {
+      document.getElementById("resultSummary").innerHTML = `
+        <strong>${report.name}</strong> (${report.group}) —
+        <span class="badge-ok">Doğru: ${report.correctCount}</span> |
+        <span class="badge-bad">Yanlış: ${report.wrongCount}</span> |
+        <span class="badge-blank">Boş: ${report.blankCount}</span> |
+        <strong>Nəticə: ${report.percent}%</strong>
+      `;
+
+      let html = "";
+      report.details.forEach((d) => {
+        const tag =
+          d.status === "correct"
+            ? `<span class="badge-ok">[DOĞRU]</span>`
+            : d.status === "wrong"
+            ? `<span class="badge-bad">[YANLIŞ]</span>`
+            : `<span class="badge-blank">[BOŞ]</span>`;
+        html += `
+          <div class="q-item">
+            ${tag} <strong>Sual ${d.id}:</strong> ${d.text}<br/>
+            <span style="color:var(--muted);">Sizin cavabınız: ${d.chosenText} | Doğru cavab: ${d.correctText}</span>
+          </div>
+        `;
+      });
+      document.getElementById("resultBreakdown").innerHTML = html;
+    }
+
+    /* --- ŞİFRƏLİ ADMİN PANELİ --- */
+    function handleAdminButtonClick() {
+      const loginBox = document.getElementById("adminLoginScreen");
+      const panelBox = document.getElementById("adminPanelScreen");
+
+      if (adminUnlocked) {
+        const willShow = panelBox.classList.contains("hidden");
+        panelBox.classList.toggle("hidden", !willShow);
+        if (willShow) {
+          loadAdminResults();
+          panelBox.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        return;
+      }
+
+      const willShowLogin = loginBox.classList.contains("hidden");
+      loginBox.classList.toggle("hidden", !willShowLogin);
+      document.getElementById("adminLoginError").classList.add("hidden");
+      if (willShowLogin) {
+        const passInput = document.getElementById("adminPass");
+        passInput.value = "";
+        loginBox.scrollIntoView({ behavior: "smooth", block: "start" });
+        setTimeout(() => passInput.focus(), 50);
+      }
+    }
+
+    function closeAdminLogin() {
+      document.getElementById("adminLoginScreen").classList.add("hidden");
+      document.getElementById("adminLoginError").classList.add("hidden");
+      document.getElementById("adminPass").value = "";
+    }
+
+    function logoutAdmin() {
+      adminUnlocked = false;
+      if (liveListenerRef && db) {
+        liveListenerRef.off("value");
+        liveListenerRef = null;
+      }
+      document.getElementById("adminPanelScreen").classList.add("hidden");
+      document.getElementById("adminLoginScreen").classList.add("hidden");
+      document.getElementById("studentDetailBox").classList.add("hidden");
+      document.getElementById("adminNoticeBox").classList.add("hidden");
+      document.getElementById("adminPass").value = "";
+    }
+
+    function submitAdminPassword() {
+      const passInput = document.getElementById("adminPass");
+      const errBox = document.getElementById("adminLoginError");
+      const entered = passInput.value;
+
+      if (entered !== ADMIN_PASSWORD) {
+        errBox.textContent = "Şifrə yanlışdır! Yalnız admin daxil ola bilər.";
+        errBox.classList.remove("hidden");
+        passInput.focus();
+        return;
+      }
+
+      adminUnlocked = true;
+      errBox.classList.add("hidden");
+      passInput.value = "";
+      document.getElementById("adminLoginScreen").classList.add("hidden");
+      const panelBox = document.getElementById("adminPanelScreen");
+      panelBox.classList.remove("hidden");
+      loadAdminResults();
+      panelBox.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function mergeAllRecords(firebaseData) {
+      const localStore = loadResultsFromLocalStore();
+      const merged = { ...localStore };
+      if (firebaseData && typeof firebaseData === "object") {
+        for (const [id, rec] of Object.entries(firebaseData)) {
+          if (rec && typeof rec === "object") {
+            const keyId = rec.attemptId || id;
+            merged[keyId] = { attemptId: keyId, ...rec };
+          }
+        }
+      }
+      if (state.submitted && state.lastReport && state.lastReport.attemptId) {
+        merged[state.lastReport.attemptId] = state.lastReport;
+      }
+      return merged;
+    }
+
+    function loadAdminResults() {
+      if (!adminUnlocked) return;
+      const infoEl = document.getElementById("adminDbInfo");
+      const initialMerged = mergeAllRecords({});
+      adminRecordsCache = initialMerged;
+      renderAdminTable(initialMerged);
+
+      if (!db) {
+        infoEl.textContent = `Cəmi qeyd: ${Object.keys(initialMerged).length} nəticə (Yerli yaddaş)`;
+        return;
+      }
+
+      infoEl.textContent = "Nəticələr sinxronlaşdırılır...";
+      db.ref("exam_results")
+        .get()
+        .then((snap) => {
+          const remoteVal = snap.exists() ? snap.val() : {};
+          const merged = mergeAllRecords(remoteVal);
+          adminRecordsCache = merged;
+          infoEl.textContent = `Cəmi qeyd: ${Object.keys(merged).length} nəticə (Avtomatik yenilənir)`;
+          renderAdminTable(merged);
+
+          if (liveListenerRef) {
+            liveListenerRef.off("value");
+          }
+          liveListenerRef = db.ref("exam_results");
+          liveListenerRef.on("value", (liveSnap) => {
+            if (!adminUnlocked) return;
+            const liveVal = liveSnap.exists() ? liveSnap.val() : {};
+            const updated = mergeAllRecords(liveVal);
+            adminRecordsCache = updated;
+            infoEl.textContent = `Cəmi qeyd: ${Object.keys(updated).length} nəticə (Avtomatik yenilənir)`;
+            renderAdminTable(updated);
+          });
+        })
+        .catch((err) => {
+          console.warn("Admin load error:", err);
+          infoEl.textContent = `Cəmi qeyd: ${Object.keys(adminRecordsCache).length} nəticə (Yerli yaddaş)`;
+          renderAdminTable(adminRecordsCache);
+        });
+    }
+
+    function exportAdminCsv() {
+      if (!adminUnlocked) return;
+      const list = Object.values(adminRecordsCache || {}).sort((a, b) =>
+        String(b.attemptId || "").localeCompare(String(a.attemptId || ""))
+      );
+      if (list.length === 0) return;
+
+      const escapeCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+      const headers = [
+        "Sıra",
+        "Tarix / Saat",
+        "Ad və Soyad",
+        "Qrup",
+        "Doğru",
+        "Yanlış",
+        "Boş",
+        "Nəticə (%)",
+        "Doğru suallar",
+        "Yanlış suallar",
+        "Boş suallar"
+      ];
+
+      const rows = list.map((r, idx) => {
+        const okNums = Array.isArray(r.correctQuestions) ? r.correctQuestions.join("; ") : "";
+        const badNums = Array.isArray(r.wrongQuestions)
+          ? r.wrongQuestions.map((w) => (typeof w === "object" ? w.id : w)).join("; ")
+          : "";
+        const blankNums = Array.isArray(r.blankQuestions) ? r.blankQuestions.join("; ") : "";
+        return [
+          idx + 1,
+          r.timestamp || "",
+          r.name || "",
+          r.group || "",
+          r.correctCount ?? 0,
+          r.wrongCount ?? 0,
+          r.blankCount ?? 0,
+          `${r.percent ?? 0}%`,
+          okNums,
+          badNums,
+          blankNums
+        ].map(escapeCsv).join(",");
+      });
+
+      const csvContent = "﻿" + [headers.map(escapeCsv).join(","), ...rows].join("
+");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "imtahan_neticeleri.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function clearAdminRecords() {
+      if (!adminUnlocked) return;
+      if (!confirm("Bütün imtahan nəticə qeydlərini silmək istədiyinizə əminsiniz?")) return;
+      try {
+        localStorage.removeItem(RESULTS_STORE_KEY);
+        for (const k of LEGACY_KEYS) {
+          localStorage.removeItem(k);
+        }
+      } catch (e) {}
+      adminRecordsCache = {};
+      document.getElementById("studentDetailBox").classList.add("hidden");
+      if (db) {
+        db.ref("exam_results").remove().catch(() => {});
+      }
+      renderAdminTable({});
+      document.getElementById("adminDbInfo").textContent = "Cəmi qeyd: 0 nəticə";
+      const notice = document.getElementById("adminNoticeBox");
+      notice.textContent = "Bütün nəticə qeydləri təmizləndi.";
+      notice.classList.remove("hidden");
+    }
+
+    function renderAdminTable(dataObj) {
+      const tbody = document.getElementById("adminTableBody");
+      tbody.innerHTML = "";
+
+      const list = Object.values(dataObj || {}).sort((a, b) =>
+        String(b.attemptId || "").localeCompare(String(a.attemptId || ""))
+      );
+
+      if (list.length === 0) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td colspan="12" style="text-align:center; color:var(--muted);">Hələ ki tamamlanmış imtahan nəticəsi yoxdur.</td>`;
+        tbody.appendChild(tr);
+        return;
+      }
+
+      list.forEach((r, index) => {
+        const okNums = Array.isArray(r.correctQuestions) && r.correctQuestions.length
+          ? r.correctQuestions.join(", ")
+          : "—";
+        const badNums = Array.isArray(r.wrongQuestions) && r.wrongQuestions.length
+          ? r.wrongQuestions.map((w) => (typeof w === "object" ? w.id : w)).join(", ")
+          : "—";
+        const blankNums = Array.isArray(r.blankQuestions) && r.blankQuestions.length
+          ? r.blankQuestions.join(", ")
+          : "—";
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${r.timestamp || "-"}</td>
+          <td><strong>${r.name || "-"}</strong></td>
+          <td>${r.group || "-"}</td>
+          <td class="badge-ok">${r.correctCount ?? 0}</td>
+          <td class="badge-bad">${r.wrongCount ?? 0}</td>
+          <td class="badge-blank">${r.blankCount ?? 0}</td>
+          <td><strong>${r.percent ?? 0}%</strong></td>
+          <td class="badge-ok">${okNums}</td>
+          <td class="badge-bad">${badNums}</td>
+          <td class="badge-blank">${blankNums}</td>
+          <td><button type="button" class="secondary small detail-btn" data-id="${r.attemptId}">Bax</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll(".detail-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-id");
+          showStudentDetail(id);
+        });
+      });
+    }
+
+    function showStudentDetail(attemptId) {
+      if (!adminUnlocked) return;
+      const r = adminRecordsCache[attemptId];
+      if (!r) return;
+
+      const box = document.getElementById("studentDetailBox");
+      box.classList.remove("hidden");
+
+      const okList = (r.correctQuestions || []).join(", ") || "Yoxdur";
+      const badList =
+        (r.wrongQuestions || [])
+          .map((w) => `<strong>Sual ${w.id}:</strong> Seçdiyi: "${w.chosen}" → Doğru: "${w.correct}"`)
+          .join("<br/>") || "Yoxdur";
+      const blankList = (r.blankQuestions || []).join(", ") || "Yoxdur";
+
+      box.innerHTML = `
+        <h3>${r.name} (${r.group}) — Ətraflı Sual Analizi</h3>
+        <p><strong>Tarix / Saat:</strong> ${r.timestamp || "-"} | <strong>Nəticə:</strong> ${r.percent ?? 0}%</p>
+        <p><span class="badge-ok">Doğru suallar (${r.correctCount}):</span> ${okList}</p>
+        <p><span class="badge-blank">Boş suallar (${r.blankCount}):</span> ${blankList}</p>
+        <div><span class="badge-bad">Yanlış suallar (${r.wrongCount}):</span><br/>${badList}</div>
+      `;
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    // Hadisə bağlamaları (event listeners)
+    document.getElementById("adminNavBtn").addEventListener("click", handleAdminButtonClick);
+    document.getElementById("adminLoginBtn").addEventListener("click", submitAdminPassword);
+    document.getElementById("adminCloseLoginBtn").addEventListener("click", closeAdminLogin);
+    document.getElementById("adminLogoutBtn").addEventListener("click", logoutAdmin);
+    document.getElementById("adminRefreshBtn").addEventListener("click", loadAdminResults);
+    document.getElementById("adminExportCsvBtn").addEventListener("click", exportAdminCsv);
+    document.getElementById("adminClearAllBtn").addEventListener("click", clearAdminRecords);
+    document.getElementById("adminPass").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") submitAdminPassword();
+    });
+
+    document.getElementById("startExamBtn").addEventListener("click", () => startExam(false));
+    document.getElementById("newStudentBtn").addEventListener("click", prepareNewStudentForm);
+    document.getElementById("resetSessionBtn").addEventListener("click", resetCurrentSession);
+    document.getElementById("backStartBtn").addEventListener("click", backToStart);
+    document.getElementById("finishExamTopBtn").addEventListener("click", finishExam);
+    document.getElementById("finishExamBottomBtn").addEventListener("click", finishExam);
+    document.getElementById("newExamFromResultBtn").addEventListener("click", prepareNewStudentForm);
+    document.getElementById("backToStartFromResultBtn").addEventListener("click", backToStart);
+
+    document.getElementById("studentName").value = state.studentName || DEFAULT_NAME;
+    document.getElementById("studentGroup").value = state.studentGroup || DEFAULT_GROUP;
+    updateSyncBadge();
+
+    if (state.submitted && state.lastReport) {
+      showExamScreen("result");
+      renderStudentResult(state.lastReport);
+      if (state.pendingCloudSync) {
+        pushReportToFirebase(state.lastReport);
+      }
+    } else if (state.attemptId && state.studentName) {
+      showExamScreen("exam");
+      renderAllQuestions();
+    } else {
+      showExamScreen("start");
+    }
+  </script>
+</body>
+</html>
