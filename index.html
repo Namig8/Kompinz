@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kompüter İnzibatçısı — 100 Suallıq Sınaq İmtahanı</title>
+  <title>Onlayn Sınaq İmtahanı — İnzibatçı &amp; Kariyera</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -46,7 +46,7 @@
       background: #172554;
       color: #93c5fd;
     }
-    .container { max-width: 1140px; margin: 24px auto; padding: 0 16px 96px; }
+    .container { max-width: 1180px; margin: 24px auto; padding: 0 16px 96px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -70,16 +70,23 @@
       flex-wrap: wrap;
       gap: 10px;
     }
-    input, button {
+    input, select, button {
       font: inherit;
       border-radius: 8px;
       border: 1px solid var(--border);
       padding: 10px 14px;
     }
-    input {
+    input, select {
       background: var(--card-2);
       color: var(--text);
       width: 100%;
+    }
+    label {
+      display: block;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      font-weight: 600;
     }
     button {
       cursor: pointer;
@@ -93,6 +100,35 @@
     button.danger { background: var(--bad); color: #fff; }
     button.small { padding: 6px 10px; font-size: 0.82rem; }
     .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .subject-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .subject-card {
+      background: var(--card-2);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .subject-card:hover { border-color: var(--accent); }
+    .subject-card.selected {
+      border-color: var(--accent);
+      background: #0c243c;
+    }
+    .subject-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .subject-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
     .question-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -152,9 +188,56 @@
       margin-top: 16px;
     }
     .q-item {
-      padding: 10px;
-      border-bottom: 1px solid #1e293b;
-      font-size: 0.92rem;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      font-size: 0.93rem;
+    }
+    .review-opt-list {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .review-opt {
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid #263348;
+      background: #0b1220;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .review-opt.opt-correct {
+      border-color: #16a34a;
+      background: rgba(20, 83, 45, 0.35);
+    }
+    .review-opt.opt-wrong {
+      border-color: #dc2626;
+      background: rgba(127, 29, 29, 0.38);
+    }
+    .review-tag-ok {
+      color: #4ade80;
+      font-weight: 700;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+    .review-tag-bad {
+      color: #f87171;
+      font-weight: 700;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+    .review-note {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: #172033;
+      font-size: 0.88rem;
     }
     .error-msg {
       color: #fca5a5;
@@ -183,11 +266,17 @@
       margin-bottom: 14px;
       font-size: 0.9rem;
     }
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 10px 0 12px;
+    }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">Kompüter İnzibatçısı — 100 Suallıq İmtahan</div>
+    <div id="headerBrand" class="brand">Onlayn Sınaq İmtahanı</div>
     <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
       <span id="syncStatus" class="status-pill">Avtomatik yaddaş aktivdir</span>
       <button id="adminNavBtn" type="button" class="secondary" onclick="window.handleAdminButtonClick && window.handleAdminButtonClick()">Admin Paneli</button>
@@ -235,6 +324,7 @@
               <th>#</th>
               <th>Tarix / Saat</th>
               <th>Ad və Soyad</th>
+              <th>Fənn</th>
               <th>Qrup</th>
               <th>Doğru</th>
               <th>Yanlış</th>
@@ -257,9 +347,22 @@
     <div id="startScreen" class="card">
       <h2>İmtahana Giriş</h2>
       <p style="color:var(--muted);">
-        Başqa tələbə üçün yeni ad/qrup yazdıqda avtomatik olaraq yeni təmiz imtahan sessiyası açılır. Eyni tələbə davam etmək istəyərsə, yarımçıq cavabları qorunur.
+        Əvvəlcə fənni seçin, sonra tələbənin adını və qrupunu daxil edib imtahana başlayın. Yarımçıq qalan sessiyalar avtomatik qorunur.
       </p>
       <div id="sessionInfoBanner" class="active-banner hidden"></div>
+
+      <label>Fənn bölməsi</label>
+      <div class="subject-cards" id="subjectCardsContainer">
+        <div class="subject-card selected" data-subject="inzibatci" onclick="window.selectSubject && window.selectSubject('inzibatci')">
+          <div class="subject-title">İnzibatçı (İKT və Şəbəkə)</div>
+          <div class="subject-sub">100 sual — Proqram təminatı, şəbəkə və İKT</div>
+        </div>
+        <div class="subject-card" data-subject="kariyera" onclick="window.selectSubject && window.selectSubject('kariyera')">
+          <div class="subject-title">Kariyera</div>
+          <div class="subject-sub">30 sual — Kreativlik, soft skills, müəssisə və karyera</div>
+        </div>
+      </div>
+
       <div class="row">
         <div>
           <label for="studentName">Ad və Soyad</label>
@@ -278,7 +381,7 @@
       <div id="startScreenNotice" class="info-msg hidden"></div>
     </div>
 
-    <!-- ALT ALTA 100 SUAL EKRANI -->
+    <!-- ALT ALTA SUALLAR EKRANI -->
     <div id="examScreen" class="hidden">
       <div class="sticky-bar">
         <div>
@@ -286,7 +389,7 @@
           <div id="answeredCounter" style="color:var(--muted); font-size:0.88rem;"></div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button id="backStartBtn" type="button" class="secondary small">Giriş / Tələbə Dəyiş</button>
+          <button id="backStartBtn" type="button" class="secondary small">Giriş / Fənn Dəyiş</button>
           <button id="finishExamTopBtn" type="button" class="danger small">İmtahanı Bitir</button>
         </div>
       </div>
@@ -352,18 +455,48 @@
     ];
     const DEFAULT_NAME = "";
     const DEFAULT_GROUP = "İnzibatçı";
+    const DEFAULT_SUBJECT = "inzibatci";
 
-    const QUESTIONS = [{"id": 1, "m": "Proqram təminatının quraşdırılması", "q": "Kompüterdə prosessorun (CPU) və operativ yaddaşın (RAM) qarşılıqlı fəaliyyəti ilə bağlı hansı fikir doğrudur?", "o": ["CPU əmrləri icra edir və məlumatları emal edir, RAM isə işləyən proqram və məlumatları müvəqqəti saxlayır.", "CPU məlumatları daimi saxlayır, RAM isə bütün hesablama əməliyyatlarını yerinə yetirir.", "RAM əmrləri icra edir, CPU isə yalnız məlumatları yaddaşa ötürür.", "CPU yalnız xarici yaddaş qurğuları ilə işləyir, RAM isə məlumatları çap edir."]}, {"id": 2, "m": "Proqram təminatının quraşdırılması", "q": "Ana platanın (Motherboard) kompüter sistemində əsas funksiyası hansıdır?", "o": ["Kompüterin əsas aparat komponentləri arasında fiziki əlaqəni və məlumat mübadiləsini təmin etmək.", "Bütün məlumatları uzunmüddətli yaddaşda saxlamaq.", "Qrafik təsvirləri emal edərək monitora ötürmək.", "Elektrik enerjisini prosessorun hesablamalarına çevirmək."]}, {"id": 3, "m": "Proqram təminatının quraşdırılması", "q": "SSD və RAM yaddaş qurğularının əsas fərqi hansı variantda düzgün izah edilmişdir?", "o": ["SSD məlumatları enerji kəsildikdə də saxlayır, RAM isə enerji kəsildikdə müvəqqəti məlumatları itirir.", "SSD yalnız müvəqqəti məlumat saxlayır, RAM isə məlumatları daimi qoruyur.", "Hər iki yaddaş növü enerji kəsildikdə bütün məlumatları itirir", "RAM məlumatları daimi saxlayır, SSD isə yalnız proqramların icrası üçün istifadə olunur."]}, {"id": 4, "m": "Proqram təminatının quraşdırılması", "q": "Prosessorun keş yaddaşının (Cache Memory) əsas funksiyası nədir?", "o": ["Prosessorun tez-tez istifadə etdiyi məlumat və əmrlərə daha sürətli çıxışını təmin etmək.", "Kompüterdə bütün faylların ehtiyat nüsxəsini yaratmaq", "Operativ yaddaşın fiziki tutumunu artırmaq.", "Kompüterin elektrik enerjisini tənzimləmək."]}, {"id": 5, "m": "Proqram təminatının quraşdırılması", "q": "Qrafik prosessorun (GPU-Graphics Processing Unit) əsas vəzifəsi hansı variantda düzgün göstərilmişdir?", "o": ["Çoxsaylı  nüvələr hesabına paralel riyazi hesablamalar apararaq vektor və həndəsi məlumatları rast təsvirlərə (piksellərə) çevirmək və kadrların render prosesini sürətləndirmək.", "Əməliyyat sisteminin nüvə proseslərini idarə etmək, giriş-çıxış qurğuları arasında kəsilmələri tənzimləmək və ardıcıl məntiqi əməliyyatları yüksək tezliklə yerinə yetirmək.", "Sistemin müvəqqəti emal olunan maşın kodlarını və aktiv tətbiqlərin verilənlərini enerji kəsilənə qədər yüksək sürətdə buferləşdirərək saxlamaq.", "Rəqəmsal audio siqnalları analoq dalğalara çevirmək və şifrələnmiş şəbəkə paketlərinin marşrutlaşdırılmasını aparat səviyyəsində təmin etmək."]}, {"id": 6, "m": "Proqram təminatının quraşdırılması", "q": "RGB (255, 255, 255) nədir?", "o": ["Ağ", "Qara", "Boz", "Mavi"]}, {"id": 7, "m": "Proqram təminatının quraşdırılması", "q": "2 düym neçə sm-dir?", "o": ["5,08 sm", "8,05 sm", "5 sm", "5,05 sm"]}, {"id": 8, "m": "Proqram təminatının quraşdırılması", "q": "RGB (255, 0, 0) hansı rəngi göstərir?", "o": ["Qırmızı", "Yaşıl", "Mavi", "Ağ"]}, {"id": 9, "m": "Proqram təminatının quraşdırılması", "q": "Təsvirin ölçüləri 3 düym ölçüsündə. Realıqda neçə santımetrdir?", "o": ["7,62 sm", "8,62 sm", "6,72 sm", "5,72 sm"]}, {"id": 10, "m": "Proqram təminatının quraşdırılması", "q": "Autentifikasiya Təhlükəsizliyi və Brauzer Hücum vektorları.İstifadəçi sessiyasını idarə etmək üçün JWT(JSON Web Token) tokeninin brauzerdə localStorage əvəzinə HttpOnly, Secure an SameSite=Strict bayraqlı Cookie-də saxlanılmasının əsas arxitektur səbəbi nədir?", "o": ["HttpOnly bayrağı tokenin JavaScript (document.cookie) vasitəsilə oxumasının qarşısını alaraq XSS(Cross-Site Scripting) hücumları zamanı tokenin oğurlanmasını əngəlləyir, SameSite isə CSRF(Cross-Site Request Forgery) riskini minimuma endirir.", "localStorage yalnız 5 KB məlumat saxlaya bildiyi üçün böyük həcmli JWT tokenləri oraya yerləşmir", "Cookie-lər server tərəfində simmetrik şifrələndiyi üçün HTTPS protokoluna ehtiyac qalmır", "localStorage hər HTTP sorğusunda avtomatk olaraq Authorization  başlığına (header əlavə olunduğu üçün şəbəkə trafikini yükləyir."]}, {"id": 11, "m": "Proqram təminatının quraşdırılması", "q": "Brauzerdə HTML səhifəsinin elementlərinin vizual tərtibatını, rənglərini, şriftlərini və müxtəlif ekran ölçülərinə uyğunlaşmasını (responsive dizayn) hansı texnologiya təmin edir?", "o": ["CSS", "SQL", "Node.js", "REST API"]}, {"id": 12, "m": "Proqram təminatının quraşdırılması", "q": "İstifadəçi veb-saytda giriş (login) düyməsini basdıqda daxil edilən parolun verilənlər bazasındakı qeydlə yoxlanılması və istifadəçi sessiyasının təsdiqlənməsi əsasən hansı tərəfdə icra olunur?", "o": ["Backend", "Frontend", "DOM ağacı", "CSS Grid"]}, {"id": 13, "m": "Proqram təminatının quraşdırılması", "q": "Unix/Linux sistemlərində geniş istifadə olunan .tar.gz formatının iş prinsipi hansı varianda düzgün izah edilmişdir ?", "o": ["tar əvvəlcə fayl və qovluqları metadataları (icazələr, sahiblik, zaman damğaları) ilə birlikdə vahid sıxlaşdırılmamış konteynerlərdə birləşdirilir, daha sonra gzip həmin vahid axını vahid axını DEFLATE alqoritmi ilə sıxlaşdırılır", "gz fayllları bloklara ayrılır, tar isə hər bir faylı müstəqil şəkildə  LZMA2 alqoritmi ilə sıxlaşdıraraq indeksləyr.", "tar alqoritmi faylları itkili (lossy) üsulla sıxlaşdırır, gz isə yalnız qovluq strukturunu və fayl icazələrini şifrələyir.", ".tar.gz yalnız Windows mühitində reyestr açarlarını arxivləşdirmək üçün nəzərdə tutulub və POSİX fayl icazələrini dəstəkləmir."]}, {"id": 14, "m": "Proqram təminatının quraşdırılması", "q": "Arxiv faylları məsələn, .zip və ya .rar) əsasən hansı məqsədlə istifadə olunur?", "o": ["Bir və ya bir neçə faylı bir yerdə toplamaq, ölçüsünü kiçiltmək və asan göndərmək üçün", "Yalnız bir faylın  ölçüsünü kiçiltmək və asan göndərmək üçün", "Brauzer tarixçəsini silmək və kompüteri ransomware-dən qorumaq üçün", "Yalnız şəkil və videoların həcmini kiçiltmək üçün."]}, {"id": 15, "m": "Proqram təminatının quraşdırılması", "q": "Vektor qrafikanın raster qrafikadan əsas üstünlüyü nədir?", "o": ["Keyfiyyət itirmədən miqyaslana bilir", "Daha az yaddaş tutur", "Daha çox rəng dəstəkləyir", "Daha sürətli açılır"]}, {"id": 16, "m": "Proqram təminatının quraşdırılması", "q": "CMYK hansı sahədə daha çox istifadə olunur?", "o": ["Çap işlərində", "Video montajda", "Oyunlarda", "Veb dizaynda"]}, {"id": 17, "m": "Proqram təminatının quraşdırılması", "q": "RGB modelində rənglər necə formalaşır?", "o": ["İşığın toplanması ilə (additive)", "Boyaların qarışması ilə", "Filtrlərlə", "Kölgə ilə"]}, {"id": 18, "m": "Proqram təminatının quraşdırılması", "q": "DPI və PPI arasındakı fərq nədir?", "o": ["DPI çap, PPI ekran üçün istifadə olunur", "Eyni anlayışdır", "DPI video üçündür", "PPI printer üçündür"]}, {"id": 19, "m": "Proqram təminatının quraşdırılması", "q": "Excel-də A1=70. =IF(A1>=50,\"Keçdi\",\"Kəsildi\") nəticəsi?", "o": ["Keçdi", "Kəsildi", "75", "Xəta"]}, {"id": 20, "m": "Proqram təminatının quraşdırılması", "q": "Açıq kodlu (Open Source) proqram nədir?", "o": ["Kodu hamıya açıq olan, istəyən şəxsin baxıb dəyişdirə bildiyi proqram-məs (Linux)", "Qapalı mənbəli proqram", "Yalnız pulla satılan proqram", "Yalnız bir istifadəçi üçün nəzərdə tutulan proqram"]}, {"id": 21, "m": "Proqram təminatının quraşdırılması", "q": "Mesh topologiyasında əlaqə sayı çox olur, səbəb?", "o": ["Hər cihaz bir-birinə bağlıdır", "Tək kabel", "Router yoxdur", "Switch yoxdur"]}, {"id": 22, "m": "Proqram təminatının quraşdırılması", "q": "Star topologiyasında hansı qurğu əsasdır?", "o": ["Switch", "Router", "Hub", "Navigator"]}, {"id": 23, "m": "Proqram təminatının quraşdırılması", "q": "Bus topologiyası hansı kabeldən istifadə edir?", "o": ["Koaksal", "HDMI", "USB", "VGA"]}, {"id": 24, "m": "Proqram təminatının quraşdırılması", "q": "Mesh topologiyası harada istifadə olunur?", "o": ["Böyük və etibarlılığının vacib olduğu şəbəkələrdə", "Kiçik və etibarlılığının vacib olduğu şəbəkələrdə", "Kiçik müəssilərdə", "Ev şəbəkəsində"]}, {"id": 25, "m": "Proqram təminatının quraşdırılması", "q": "Star topologiyası nəyi artırır?", "o": ["Etibarlılığı", "Limitləri", "Xətanı", "Qiyməti"]}, {"id": 26, "m": "Proqram təminatının quraşdırılması", "q": "Kompüter şəbəkələrində topologiyaların quruluşu və məlumat ötürülməsi xüsusiyyətləri nəzərə alınmaqla, aşağıdakı vəziyyətlərdən hansında ulduz (Star) topologiyasının mərkəzi qurğusunun sıradan çıxması bütün şəbəkənin fəaliyyətini dayandırır, lakin bir kompüterin və ya ona gedən kabelin sıradan çıxması digər kompüterlərin əlaqəsinə təsir etmir?", "o": ["Bütün kompüterlərin ayrıca kabel vasitəsilə mərkəzi kommutatora (Switch) qoşulduğu və məlumat mübadiləsinin həmin mərkəzi qurğu üzərindən həyata keçirildiyi topologiyada", "Bütün kompüterlərin vahid magistral kabelə qoşulduğu və məlumatların ümumi ötürmə mühitindən istifadə etdiyi topologiyada", "Hər bir kompüterin iki qonşu kompüterlə əlaqələndirildiyi və məlumatların halqa boyunca ötürüldüyü topologiyada", "Hər bir kompüterin digər bütün kompüterlərlə birbaşa əlaqəyə malik olduğu və alternativ ötürmə yollarının mövcud olduğu topologiyada"]}, {"id": 27, "m": "Proqram təminatının quraşdırılması", "q": "Ring topologiyası hansı formada çalışır?", "o": ["Halqa", "Xətt", "Kvadrat", "Üçbucaq"]}, {"id": 28, "m": "Proqram təminatının quraşdırılması", "q": "Bus topologiyasında xəta nəticəsi?", "o": ["Şəbəkə dayanır", "Sürət artır", "Heç bir dəyişiklik olmur", "Wi-Fi açılır"]}, {"id": 29, "m": "Proqram təminatının quraşdırılması", "q": "Kompüterdə eyni vaxtda bir neçə proqram işlədilir. RAM yaddaşının həcmi artırıldıqda sistemin məhsuldarlığına təsir edən əsas amil hansıdır?", "o": ["Eyni vaxtda daha çox proqram və məlumatın operativ yaddaşda saxlanılmasına imkan yaranır, diskə müraciət ehtiyacı azala bilər.", "Prosessorun takt tezliyi avtomatik olaraq artır.", "Daimi yaddaş qurğusunun (SSD) fiziki tutumu genişlənir", "Videokartın qrafik emal sürəti mütləq iki dəfə artır."]}, {"id": 30, "m": "Proqram təminatının quraşdırılması", "q": "Prosessor tez-tez istifadə etdiyi məlumatları daha sürətli əldə etmək üçün keş yaddaşından istifadə edir. L1, L2 və L3 keş yaddaşları ilə bağlı hansı fikir doğrudur", "o": ["Prosessor tez-tez istifadə etdiyi məlumatları daha sürətli əldə etmək üçün keş yaddaşından istifadə edir. L1, L2 və L3 keş yaddaşları ilə bağlı hansı fikir doğrudur", "L3 keş yaddaşı həmişə L1-dən daha sürətlidir və daha kiçik tutuma malikdir.", "Keş yaddaşı yalnız kompüter söndürüldükdə məlumatları qorumaq üçün istifadə edilir.", "Keş yaddaşı əməliyyat sisteminin quraşdırıldığı əsas yaddaş qurğusudur."]}, {"id": 31, "m": "Proqram təminatının quraşdırılması", "q": "Bir kompüterin IP ünvanı 192.168.10.25, alt şəbəkə maskası isə 255.255.255.0-dır. Bu şəbəkədə kompüterin şəbəkə ünvanı hansıdır?", "o": ["192.168.10.0", "192.168.10.25", "192.168.0.0", "255.255.255.0"]}, {"id": 32, "m": "Proqram təminatının quraşdırılması", "q": "Məlumatların etibarlılığını artırmaq üçün iki diskdə eyni məlumatların saxlanılması tələb olunur. Bu məqsədlə hansı RAID səviyyəsi istifadə edilir?", "o": ["RAID 1 – məlumatların güzgülənməsi (Mirroring).", "RAID 0 – məlumatların disklər arasında bölüşdürülməsi.", "RAID 5 – məlumatların paritet informasiyası ilə saxlanılması.", "RAID 6 – ikiqat paritet informasiyasından istifadə."]}, {"id": 33, "m": "Proqram təminatının quraşdırılması", "q": "İstifadəçi brauzerin ünvan sətrinə www.example.com yazır. Kompüter həmin domen adına uyğun IP ünvanını müəyyən etmək üçün hansı xidmətdən istifadə edir?", "o": ["DNS – domen adlarını IP ünvanlarına çevirmək üçün istifadə olunur.", "DHCP – domen adlarını MAC ünvanlarına çevirmək üçün istifadə olunur.", "FTP – domen adlarını IP ünvanlarına çevirmək üçün istifadə olunur.", "SMTP – domen adlarını şəbəkə ünvanlarına çevirmək üçün istifadə olunur."]}, {"id": 34, "m": "Proqram təminatının quraşdırılması", "q": "Real vaxt rejimində video yayımı həyata keçirən tətbiqdə bəzi paketlərin itirilməsi mümkündür, lakin gecikmənin minimum olması vacibdir. Hansı nəqliyyat protokolu bu məqsəd üçün daha uyğun ola bilər?", "o": ["UDP – bağlantı yaratmadan məlumat ötürür və TCP ilə müqayisədə daha az əlavə nəzarət mexanizminə malikdir.", "TCP – hər bir paketin çatdırılmasını təsdiqləmədən ötürür", "FTP – real vaxt rejimində məlumat paketlərini marşrutlaşdırır.", "SMTP – video məlumatlarını ötürmək üçün nəzərdə tutulmuş nəqliyyat protokoludur."]}, {"id": 35, "m": "Proqram təminatının quraşdırılması", "q": "Şəbəkə vasitəsilə göndərilən məlumatın marşrutlaşdırılması, məntiqi ünvanlaşdırılması və müxtəlif şəbəkələr arasında ötürülməsi OSI modelinin hansı səviyyəsinin əsas funksiyasıdır?", "o": ["Şəbəkə səviyyəsi (Network Layer).", "Nəqliyyat səviyyəsi (Transport Layer).", "Kanal səviyyəsi (Data Link Layer).", "Tətbiqi səviyyə (Application Layer)."]}, {"id": 36, "m": "Proqram təminatının quraşdırılması", "q": "Kompüterdə fiziki RAM yaddaşı tam dolduqda əməliyyat sistemi diskdəki müəyyən sahədən əlavə yaddaş kimi istifadə edir. Bu mexanizm necə adlanır?", "o": ["Virtual yaddaş (Virtual Memory).", "Keş yaddaşı (Cache Memory).", "Daimi yaddaş (ROM).", "Registr yaddaşı (Register Memory)."]}, {"id": 37, "m": "Proqram təminatının quraşdırılması", "q": "Kompüter şəbəkəsində OSI modelinin üçüncü səviyyəsi hansı funksiyanı yerinə yetirir?", "o": ["Şəbəkələrarası marşrutlaşdırmanı və məntiqi ünvanlaşdırmanı təmin edir.", "Məlumatların fiziki kabel vasitəsilə ötürülməsini təmin edir.", "Tətbiqlər arasında məlumat mübadiləsini idarə edir.", "Məlumatların sıxılmasını və şifrələnməsini həyata keçirir."]}, {"id": 38, "m": "Proqram təminatının quraşdırılması", "q": "Kompüter sistemində RAID 1 texnologiyasının əsas məqsədi nədir?", "o": ["Məlumatların iki diskdə eyni vaxtda saxlanılması ilə ehtiyatlılığı təmin etmək.", "Məlumatları bir neçə disk arasında bölüşdürərək yazma sürətini artırmaq.", "Disklərin yaddaş tutumunu proqram vasitəsilə birləşdirmək.", "Prosessorun hesablama sürətini artırmaq."]}, {"id": 39, "m": "Proqram təminatının quraşdırılması", "q": "TCP protokolunu UDP protokolundan fərqləndirən əsas xüsusiyyət hansıdır?", "o": ["Məlumatların ardıcıllığını və etibarlı çatdırılmasını təmin etmək üçün əlaqə yönümlü mexanizmdən istifadə edir.", "Məlumatları yalnız lokal şəbəkə daxilində ötürür.", "Məlumatların ötürülməsində heç vaxt təkrar göndərmədən istifadə etmir.", "Yalnız simsiz şəbəkələrdə işləyir."]}, {"id": 40, "m": "Proqram təminatının quraşdırılması", "q": "Şəbəkə təhlükəsizliyi – Firewall\nMüəssisənin lokal şəbəkəsinə daxil olan və oradan çıxan trafikə müəyyən edilmiş qaydalar əsasında nəzarət etmək, icazəsiz bağlantıları bloklamaq üçün hansı texnologiyadan istifadə olunur?", "o": ["Firewall – şəbəkə trafikini təhlükəsizlik qaydalarına əsasən filtrləyir.", "DHCP – icazəsiz şəbəkə trafikini avtomatik şifrələyir.", "DNS – bütün zərərli proqramları kompüterdən silir.", "RAID – şəbəkəyə daxil olan paketləri analiz edərək bloklayır."]}, {"id": 41, "m": "Proqram təminatının quraşdırılması", "q": "Windows əməliyyat sistemində proqram cavab vermədikdə və istifadəçi onu bağlaya bilmədikdə hansı əməliyyat daha məqsədəuyğundur?", "o": ["Task Manager vasitəsilə həmin proqramın prosesini End Task əmri ilə dayandırmaq.", "Disk Management vasitəsilə sistem diskini deaktiv etmək.", "Device Manager vasitəsilə prosessoru söndürmək.", "Disk Cleanup vasitəsilə proqramın prosesini silmək."]}, {"id": 42, "m": "Proqram təminatının quraşdırılması", "q": "Kompüterə yeni SSD qoşulub, lakin File Explorer-də görünmür. Disk Management bölməsində disk Unallocated kimi göstərilir. Yeni bölmə yaratmaq üçün hansı əməliyyat aparılmalıdır?", "o": ["Unallocated sahədə New Simple Volume seçərək bölmə yaratmaq, formatlaşdırmaq və disk hərfi təyin etmək.", "Task Manager-də SSD prosesini End Task etmək.", "Device Manager-də prosessorun sürücüsünü yeniləmək.", "Windows Defender vasitəsilə diski skan etmək."]}, {"id": 43, "m": "Proqram təminatının quraşdırılması", "q": "Windows sistemində kompüterə qoşulmuş printerin yanında sarı nida işarəsi görünür. Bu vəziyyət ən çox nəyi göstərir?", "o": ["Qurğunun sürücüsü ilə bağlı problem və ya qurğunun düzgün işləməməsi ehtimalını", "Printerin yaddaşında kifayət qədər boş yer olduğunu.", "Kompüterin RAM yaddaşının avtomatik artdığını.", "Printerin şəbəkə sürətinin maksimum olduğunu."]}, {"id": 44, "m": "Proqram təminatının quraşdırılması", "q": "Windows sistemində müəyyən xidmətin (Service) avtomatik başlaması, lakin istifadəçinin həmin xidməti müvəqqəti dayandırmaq istəməsi halında hansı bölmədən istifadə edilməlidir?", "o": ["Services (services.msc) bölməsindən xidməti seçərək Stop əmrini vermək.", "Disk Management vasitəsilə sistem bölməsini silmək.", "File Explorer vasitəsilə Windows qovluğunu adlandırmaq.", "File Explorer vasitəsilə Windows qovluğunu adlandırmaq."]}, {"id": 45, "m": "Proqram təminatının quraşdırılması", "q": "Windows əməliyyat sistemində yeni proqram quraşdırıldıqdan sonra sistemdə problemlər yaranıb. İstifadəçi şəxsi sənədlərini silmədən əvvəlki sistem vəziyyətinə qayıtmaq istəyir. Hansı vasitə daha uyğundur?", "o": ["System Restore vasitəsilə əvvəlki bərpa nöqtəsinə qayıtmaq.", "Disk Cleanup vasitəsilə bütün sistem fayllarını silmək.", "Task Manager vasitəsilə bütün istifadəçi hesablarını bağlamaq.", "Device Manager vasitəsilə bütün qurğuları deaktiv etmək."]}, {"id": 46, "m": "Proqram təminatının quraşdırılması", "q": "Windows-da NTFS fayl sistemindən istifadə edilən diskdə istifadəçinin müəyyən qovluğa yalnız oxumaq hüququna malik olması tələb olunur. Hansı parametr tətbiq edilməlidir?", "o": ["Security bölməsində istifadəçiyə Read icazəsi vermək.", "Disk Management-də qovluğu Unallocated etmək.", "Task Manager-də istifadəçinin proseslərini artırmaq.", "Device Manager-də qovluğun sürücüsünü yeniləmək."]}, {"id": 47, "m": "Proqram təminatının quraşdırılması", "q": "Windows əməliyyat sistemində proqramların və sistem komponentlərinin konfiqurasiya parametrlərinin saxlanıldığı mərkəzləşdirilmiş verilənlər bazası hansıdır?", "o": ["Windows Registry.", "Task Scheduler.", "Disk Cleanup.", "Recycle Bin."]}, {"id": 48, "m": "Proqram təminatının quraşdırılması", "q": "Windows sistemində IP ünvanı, alt şəbəkə maskası və standart şlüz haqqında ətraflı məlumat əldə etmək üçün hansı əmr istifadə olunur?", "o": ["ipconfig /all", "format C:", "taskkill /im explorer.exe", "diskpart clean"]}, {"id": 49, "m": "Proqram təminatının quraşdırılması", "q": "İstifadəçi müəyyən proqramın hər gün avtomatik olaraq saat 09:00-da işə düşməsini istəyir. Windows-da hansı idarəetmə vasitəsindən istifadə etməlidir?", "o": ["Task Scheduler vasitəsilə gündəlik vaxt cədvəli üzrə tapşırıq yaratmaq.", "Device Manager vasitəsilə proqramın sürücüsünü dəyişmək.", "Disk Management vasitəsilə yeni bölmə yaratmaq.", "Windows Defender vasitəsilə proqramı karantinə almaq."]}, {"id": 50, "m": "Proqram təminatının quraşdırılması", "q": "Windows normal rejimdə açılarkən sürücü və ya proqram konfliktinə görə problemlər yaranır. Sistemi minimum sayda sürücü və xidmətlə başladaraq nasazlığı araşdırmaq üçün hansı rejim seçilməlidir?", "o": ["Safe Mode.", "Sleep Mode.", "Hibernate Mode.", "Airplane Mode."]}, {"id": 51, "m": "Proqram təminatının quraşdırılması", "q": "LAN şəbəkəsinin xüsusiyyətləri\nBir müəssisənin eyni binasında yerləşən 40 kompüter, printer və server vahid şəbəkədə birləşdirilib. Bu şəbəkənin əsas xüsusiyyəti hansıdır?", "o": ["Məhdud coğrafi ərazidə qurulan və lokal resursların paylaşılmasını təmin edən LAN şəbəkəsidir.", "Yalnız simsiz rabitə vasitəsilə işləyən qlobal şəbəkədir.", "Müxtəlif ölkələrdə yerləşən şəbəkələri birləşdirən WAN şəbəkəsidir.", "Yalnız simsiz rabitə vasitəsilə işləyən qlobal şəbəkədir."]}, {"id": 52, "m": "Proqram təminatının quraşdırılması", "q": "Bir şirkətin Bakı, Gəncə və İstanbul şəhərlərində yerləşən filialları vahid korporativ şəbəkədə birləşdirilib. Bu əlaqəni təmin edən şəbəkə növü hansıdır", "o": ["WAN – böyük coğrafi ərazilərdə yerləşən şəbəkələri birləşdirən geniş ərazi şəbəkəsidir.", "PAN – yalnız bir şəxsin şəxsi cihazlarını birləşdirən şəbəkədir.", "LAN – yalnız bir otaq daxilində işləyən şəbəkədir.", "CAN – yalnız bir kompüterin daxili komponentlərini birləşdirən şəbəkədir."]}, {"id": 53, "m": "Proqram təminatının quraşdırılması", "q": "Aşağıdakı fikirlərdən hansı LAN və WAN şəbəkələri arasındakı əsas fərqi düzgün ifadə edir?", "o": ["LAN məhdud coğrafi ərazini, WAN isə daha geniş coğrafi əraziləri əhatə edir.", "LAN yalnız optik kabellə, WAN isə yalnız simsiz texnologiya ilə işləyir.", "LAN internet tələb edir, WAN isə internetdən istifadə edə bilməz.", "LAN yalnız serverlərdən, WAN isə yalnız fərdi kompüterlərdən ibarət olur."]}, {"id": 54, "m": "Proqram təminatının quraşdırılması", "q": "Müəssisədəki LAN şəbəkəsinin internetə çıxışını təmin etmək və müxtəlif IP şəbəkələri arasında məlumat paketlərini ötürmək tələb olunur. Hansı qurğu əsas funksiyanı yerinə yetirir?", "o": ["Router – müxtəlif IP şəbəkələri arasında paketləri marşrutlaşdırır.", "Switch – müxtəlif şəbəkələr arasında IP marşrutlarını avtomatik müəyyənləşdirir.", "Repeater – IP ünvanlarını paylayır.", "Hub – məlumat paketlərinin ən optimal marşrutunu seçir."]}, {"id": 55, "m": "Proqram təminatının quraşdırılması", "q": "Bir şirkətin Bakıdakı ofisi ilə xarici ölkədə yerləşən filialı arasında məlumat ötürülməsi zamanı gecikmə yüksəkdir. Bu vəziyyətin əsas səbəblərindən biri hansıdır?", "o": ["Böyük coğrafi məsafə, ötürmə marşrutları və aralıq şəbəkə qurğuları gecikməni artıra bilər.", "WAN şəbəkələrində məlumatlar heç vaxt paketlərə bölünmür.", "LAN şəbəkəsində MAC ünvanlarının mövcud olmaması.", "WAN şəbəkələrində router qurğularının istifadə edilməməsi."]}, {"id": 56, "m": "Proqram təminatının quraşdırılması", "q": "Şirkət əməkdaşı evdən işləyərkən müəssisənin daxili LAN resurslarına təhlükəsiz şəkildə qoşulmaq istəyir. Hansı texnologiyadan istifadə etmək daha məqsədəuyğundur?", "o": ["VPN – internet üzərindən şifrələnmiş bağlantı yaradaraq uzaqdan təhlükəsiz giriş təmin edir.", "Hub – uzaq kompüterə avtomatik IP ünvanı verir.", "Repeater – məlumatları şifrələyərək internetə çıxarır.", "Bluetooth – müəssisənin bütün filiallarını birləşdirir."]}, {"id": 57, "m": "Proqram təminatının quraşdırılması", "q": "Müəssisə öz daxili məlumat sistemini yalnız əməkdaşları üçün əlçatan edir, lakin müəyyən məlumatları tərəfdaş şirkətlərlə də təhlükəsiz paylaşmaq istəyir. Bu halda hansı yanaşma düzgündür?", "o": ["Daxili sistem Intranet, səlahiyyət verilmiş tərəfdaşlara açılan məhdud giriş isə Extranet adlanır.", "Hər iki sistem yalnız internet provayderləri tərəfindən idarə olunur.", "Intranet yalnız qlobal internetə açıq olur, Extranet isə tamamilə oflayn işləyir.", "Intranet və Extranet eyni anlayışdır və aralarında fərq yoxdur."]}, {"id": 58, "m": "Proqram təminatının quraşdırılması", "q": "Bir müəssisədə eyni fiziki LAN infrastrukturu üzərində Mühasibatlıq, İnsan Resursları və İT şöbələrinin şəbəkə trafikini məntiqi olaraq bir-birindən ayırmaq tələb olunur. Hansı texnologiyadan istifadə edilməlidir?", "o": ["VLAN – vahid fiziki şəbəkəni məntiqi olaraq ayrı-ayrı yayım domenlərinə bölür.", "WAN – bütün kompüterlərin fiziki məsafəsini azaldır.", "DNS – kompüterləri şöbələrə görə avtomatik qruplaşdırır.", "FTP – lokal şəbəkədə trafik bölmələri yaradır."]}, {"id": 59, "m": "Proqram təminatının quraşdırılması", "q": "Windows əməliyyat sistemində istifadəçi hesablarının idarə edilməsində (User Account Control – UAC) əsas məqsəd nədir?", "o": ["İcazəsiz dəyişikliklərin qarşısını almaq və inzibati səlahiyyət tələb edən əməliyyatları təsdiqləmək.", "Kompüterin operativ yaddaşının həcmini avtomatik artırmaq.", "Sərt diskin fiziki nasazlıqlarını aradan qaldırmaq.", "Şəbəkənin ötürmə sürətini yüksəltmək."]}, {"id": 60, "m": "Proqram təminatının quraşdırılması", "q": "Bir şəhərin müxtəlif rayonlarında yerləşən dövlət müəssisələri yüksək sürətli rabitə infrastrukturu vasitəsilə birləşdirilir. Bu şəbəkə növü hansıdır?", "o": ["MAN – şəhər miqyaslı şəbəkədir və LAN şəbəkələrini şəhər daxilində birləşdirə bilər.", "PAN – şəxsi cihazlar arasında qısa məsafəli şəbəkədir.", "SAN – yalnız printerlər arasında yaradılan şəbəkədir.", "WLAN – yalnız kabel vasitəsilə yaradılan qlobal şəbəkədir."]}, {"id": 61, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Kompüter laboratoriyasında işçi elektrik naqilinin izolyasiyasının zədələndiyini aşkar edir. Bu zaman əməyin mühafizəsi baxımından ən düzgün davranış hansıdır?", "o": ["Avadanlığın istifadəsini dayandırmaq, təhlükəli sahəyə müdaxiləni məhdudlaşdırmaq və məsul şəxsə məlumat vermək.", "Naqili izolyasiya lentilə örtərək işi davam etdirmək.", "Nasazlığı yalnız iş günü bitdikdən sonra bildirmək.", "Avadanlığı aşağı güclə işlətmək."]}, {"id": 62, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İşəgötürən işçiləri kompüter avadanlıqları ilə təmin edib, lakin təhlükəsizlik təlimatı keçməyib. Bu vəziyyət necə qiymətləndirilməlidir?", "o": ["İşəgötürən əməyin mühafizəsi üzrə öhdəliklərini tam yerinə yetirməyib.", "İşəgötürən bütün öhdəliklərini yerinə yetirib.", "İşəgötürən bütün öhdəliklərini yerinə yetirib.", "Təlimat yalnız rəhbər vəzifələrdə çalışanlara aiddir."]}, {"id": 63, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Əmək Məcəlləsinin 215-ci maddəsi hansı məsələyə aiddir?", "o": ["İşəgötürənin əməyin mühafizəsi üzrə vəzifələrinə.", "İşçinin illik məzuniyyət müddətinə.", "Əməkhaqqının hesablanması qaydalarına.", "Əmək müqaviləsinin müddətinə."]}, {"id": 64, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İT laboratoriyasında kompüterlərin havalandırma dəlikləri sənədlərlə örtülüb və avadanlıqlar həddindən artıq qızır. Əsas təhlükə hansıdır?", "o": ["Avadanlığın həddindən artıq qızması nəticəsində yanğın və texniki nasazlıq riskinin artması.", "Monitorun təsvir ölçüsünün avtomatik azalması.", "İnternet bağlantısının sürətinin artması.", "Operativ yaddaşın avtomatik genişlənməsi."]}, {"id": 65, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İşçi iş yerində təhlükəli vəziyyət aşkar etdikdə hansı hüquqa malikdir?", "o": ["Təhlükə barədə məlumat vermək və qanunvericiliklə nəzərdə tutulmuş qaydada təhlükəsiz əmək şəraiti tələb etmək.", "Təhlükəni gizlətmək.", "Avadanlığın nasazlığını öz hesabına aradan qaldırmaq məcburiyyətində olmaq.", "Rəhbərliyin icazəsi olmadan elektrik qurğularını təmir etmək."]}, {"id": 66, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Kompüter laboratoriyasında yanğın təhlükəsi yarandıqda hansı prinsip əsas götürülməlidir?", "o": ["İnsanların təhlükəsizliyini təmin etmək, xəbərdarlıq etmək və təxliyə qaydalarına əməl etmək.", "Əvvəlcə bütün kompüterləri söndürüb məlumatları saxlamaq.", "Avadanlıqları otaqdan çıxarmağa çalışmaq.", "Yanğının səbəbini müəyyənləşdirmədən işə davam etmək."]}, {"id": 67, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Əmək Məcəlləsinin 216-cı maddəsi əsasən hansı öhdəlikləri müəyyən edir?", "o": ["İşçilərin əməyin mühafizəsi üzrə vəzifələrini.", "İşəgötürənin vergi öhdəliklərini", "Müəssisənin maliyyə hesabatlarını.", "İşçilərin ixtisas dərəcələrinin müəyyən edilməsini."]}, {"id": 68, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İşçi monitor qarşısında uzun müddət fasiləsiz işləyir və iş yerinin düzgün təşkil edilməməsi nəticəsində fiziki narahatlıq yaranır. Bu problemin qarşısının alınması hansı sahəyə aiddir?", "o": ["Ergonomik təhlükəsizlik.", "Şəbəkə təhlükəsizliyi.", "Kriptoqrafiya.", "Verilənlər bazasının idarə edilməsi."]}, {"id": 69, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İşəgötürən təhlükəli avadanlıqdan istifadəni dayandırmadan işçilərdən işi davam etdirməyi tələb edir. Bu yanaşmanın əsas hüquqi problemi nədir?", "o": ["İşəgötürənin təhlükəsiz əmək şəraiti yaratmaq öhdəliyinə zidd olması.", "İşçinin iş vaxtının azaldılması.", "İşçinin məzuniyyət hüququnun pozulması.", "Müəssisənin kompüter yaddaşının azalması."]}, {"id": 70, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İş yerində elektrik avadanlıqlarının torpaqlanmasının əsas məqsədi nədir?", "o": ["Elektrik sızması zamanı elektrik vurması riskini azaltmaq.", "Kompüterin prosessor sürətini artırmaq.", "İnternet bağlantısını qorumaq.", "Monitorun parlaqlığını tənzimləmək"]}, {"id": 71, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İşəgötürən işçilərə təhlükəsizlik qaydalarını izah edir, lakin qoruyucu vasitələri təmin etmir. Bu halda hansı nəticə doğrudur?", "o": ["Təhlükəsizlik üzrə öhdəliklər yalnız təlimatlandırma ilə məhdudlaşmır; tələb olunan təhlükəsiz şərait və vasitələr də təmin edilməlidir.", "Təlimat keçirildiyinə görə bütün öhdəliklər yerinə yetirilmiş sayılır.", "Qoruyucu vasitələr yalnız işçinin şəxsi seçiminə bağlıdır.", "Bu məsələ əmək qanunvericiliyinə aid deyil."]}, {"id": 72, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Əməyin mühafizəsi sisteminin əsas məqsədi hansıdır?", "o": ["İşçilərin həyatını və sağlamlığını qorumaq, istehsalat xəsarətlərinin və peşə xəstəliklərinin qarşısını almaq.", "Yalnız müəssisənin gəlirlərini artırmaq.", "İşçilərin iş saatlarını artırmaq.", "Kompüterlərin texniki göstəricilərini yüksəltmək."]}, {"id": 73, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Təhlükəsizlik. Trojan proqramlarının əsas xüsusiyyəti nədir?", "o": ["Özünü faydalı proqram kimi göstərir", "Şəkil yaradır", "Musiqi oynadır", "Fayl sıxır"]}, {"id": 74, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Kompüter laboratoriyasında işçi elektrik cihazını yaş əllə elektrik şəbəkəsindən ayırmağa çalışır. Bu davranış niyə təhlükəlidir?", "o": ["Elektrik cərəyanının insan bədənindən keçməsi riskini artırır.", "Kompüterin operativ yaddaşını silir.", "Şəbəkənin IP ünvanını dəyişir.", "Monitorun təsvir keyfiyyətini azaldır."]}, {"id": 75, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Əmək qanunvericiliyinə və əməyin mühafizəsi tələblərinə dövlət nəzarətini hansı qurum həyata keçirir?", "o": ["Dövlət Əmək Müfəttişliyi Xidməti.", "Dövlət Gömrük Komitəsi.", "Mərkəzi Bank.", "Dövlət Statistika Komitəsi."]}, {"id": 76, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İş yerində işıqlandırmanın qeyri-kafi olması hansı riskə səbəb ola bilər?", "o": ["Göz yorğunluğuna, görmə gərginliyinə və iş zamanı səhvlərin artmasına.", "Prosessorun hesablama sürətinin artmasına.", "Kompüterin yaddaş tutumunun azalmasına", "Şəbəkə protokollarının dəyişməsinə."]}, {"id": 77, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İşçi təhlükəsizlik təlimatında göstərilən qaydaları pozaraq avadanlıqdan təyinatı üzrə istifadə etmir. Bu halda hansı prinsip pozulur?", "o": ["İşçinin əməyin mühafizəsi qaydalarına riayət etmək vəzifəsi.", "İşəgötürənin vergi ödəmək vəzifəsi.", "İşçinin məzuniyyət hüququ.", "Müəssisənin maliyyə hesabatı prinsipi."]}, {"id": 78, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İT laboratoriyasında yanğınsöndürmə vasitələrinin mövcud olmasının əsas məqsədi nədir?", "o": ["Yanğın təhlükəsi zamanı müvafiq qaydalara uyğun ilkin müdaxilə imkanını təmin etmək.", "Elektrik avadanlıqlarının sürətini artırmaq.", "Otağın temperaturunu daimi azaltmaq.", "Kompüterlərin tozlanmasının qarşısını almaq."]}, {"id": 79, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Kompüter laboratoriyasında elektrik uzadıcılarına normadan artıq sayda cihaz qoşulub. Bu vəziyyətin əsas təhlükəsi nədir?", "o": ["Elektrik xəttinin həddindən artıq yüklənməsi, qızma və yanğın riskinin yaranması.", "Kompüterin ekran ölçüsünün böyüməsi", "Faylların avtomatik sıxılması", "Əməliyyat sisteminin yenilənməsi."]}, {"id": 80, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Əməyin mühafizəsi üzrə təlimatlandırmanın əsas funksiyası hansıdır?", "o": ["İşçiləri təhlükələr, təhlükəsiz iş üsulları və fövqəladə hallarda davranış qaydaları ilə tanış etmək.", "İşçilərin əməkhaqqını müəyyənləşdirmək.", "Kompüter proqramlarının lisenziyasını yoxlamaq.", "Müəssisənin internet sürətini ölçmək."]}, {"id": 81, "m": "İKT", "q": "Dizayner reklam posterini həm veb-saytda, həm də çap məhsulunda istifadə etmək istəyir. Hansı yanaşma daha düzgündür?", "o": ["Ekran üçün RGB, çap üçün isə CMYK rəng modelindən istifadə etmək.", "Hər iki halda yalnız RGB istifadə etmək.", "Hər iki halda yalnız CMYK istifadə etmək.", "Hər iki halda rəng modelini nəzərə almamaq."]}, {"id": 82, "m": "İKT", "q": "Windows 10-da ekran görüntüsü almaq üçün klaviatura qisayolun seçin", "o": ["Win + Print Screen", "Ctrl + P", "Alt + Z", "Shift + S"]}, {"id": 83, "m": "İKT", "q": "Brauzerdə yeni tab üçün əlçatan kombinasiyanı seçin", "o": ["Ctrl + T", "Ctrl + Y", "Alt + K", "Shift + L"]}, {"id": 84, "m": "İKT", "q": "Brauzerdə açılan tab bağlamaq üçün olan kombinasıyanı göstər", "o": ["Ctrl + W", "Ctrl + P", "Ctrl + J", "Alt + W"]}, {"id": 85, "m": "İKT", "q": "Fayl sistemi 4 KB klaster ölçüsündən istifadə edir. Ölçüsü 10 KB olan fayl diskdə neçə KB yer tutacaq?", "o": ["12 KB", "10 KB", "14 KB", "16 KB"]}, {"id": 86, "m": "İKT", "q": "Diskdə klasterin ölçüsü 8 KB, faylın ölçüsü isə 33 KB-dır. Fayl neçə klasterdə yerləşdiriləcək və ümumilikdə neçə KB yer tutacaq?", "o": ["5 klaster, 40 KB", "4 klaster, 32 KB", "6 klaster, 48 KB", "5 klaster, 33 KB"]}, {"id": 87, "m": "İKT", "q": "Klaster ölçüsü 4 KB olan diskdə hər biri 1 KB ölçüsündə 6 fayl saxlanılır. Faylların diskdə tutduğu ümumi yer nə qədərdir?", "o": ["24 KB", "6 KB", "12 KB", "16 KB"]}, {"id": 88, "m": "İKT", "q": "Klaster ölçüsünün böyük seçilməsinin əsas mənfi cəhəti hansıdır?", "o": ["Kiçik fayllarda istifadə olunmayan disk sahəsinin artması.", "Faylların avtomatik silinməsi.", "Operativ yaddaşın azalması.", "Prosessorun sürətinin aşağı düşməsi."]}, {"id": 89, "m": "İKT", "q": "İşçiyə bankın təhlükəsizlik əməkdaşı adından zəng edilir və hesab məlumatları tələb olunur. Bu hücum növü necə adlanır?", "o": ["Vishing", "Phishing", "Smishing", "Spoofing"]}, {"id": 90, "m": "İKT", "q": "İstifadəçiyə saxta bank səhifəsinə yönləndirən elektron məktub göndərilir. Məqsəd onun giriş məlumatlarını əldə etməkdir. Bu hansı hücum növüdür?", "o": ["Phishing", "Brute Force", "Spoofing", "Vishing"]}, {"id": 91, "m": "İKT", "q": "Sosial mühəndislik hücumlarından qorunmaq üçün ən düzgün yanaşma hansıdır?", "o": ["Şəxsiyyəti və sorğunun həqiqiliyini müstəqil kanalla yoxlamaq, şübhəli keçidlərə daxil olmamaq.", "Tanış görünən bütün məktubları açmaq.", "Şifrəni telefonla tələb edən şəxslərə təqdim etmək.", "SMS vasitəsilə gələn bütün keçidlərə etibar etmək."]}, {"id": 92, "m": "İKT", "q": "RGB modelindən CMYK modelinə keçidin əsas səbəbi nədir?", "o": ["Ekran üçün nəzərdə tutulmuş rəng modelini çap texnologiyasına uyğunlaşdırmaq.", "Şəklin piksel sayını artırmaq.", "Faylın ölçüsünü mütləq sıfıra endirmək.", "Şəklin ölçülərini dəyişmək."]}, {"id": 93, "m": "İKT", "q": "Ransomware hücumuna məruz qalmış kompüterdə fayllar açılmır və onların uzantıları dəyişdirilib. Bu vəziyyət nəyi göstərir?", "o": ["Faylların şifrələnmiş və əlçatmaz vəziyyətə gətirilmiş ola biləcəyini.", "Faylların avtomatik sıxıldığını.", "Kompüterin yaddaşının genişləndirildiyini.", "Monitorun təsvir ölçüsünün dəyişdiyini."]}, {"id": 94, "m": "İKT", "q": "NotPetya hücumunun geniş yayılmasının nəticələrindən biri nə olmuşdur?", "o": ["Müxtəlif ölkələrdə təşkilatların kompüter sistemlərinin və iş proseslərinin ciddi şəkildə pozulması.", "Bütün internet şəbəkələrinin sürətinin artması.", "Əməliyyat sistemlərinin avtomatik yenilənməsi.", "Kompüter viruslarının tamamilə yox olması."]}, {"id": 95, "m": "İKT", "q": "NotPetya niyə klassik ransomware-dən fərqləndirilir?", "o": ["Çünki fidyə tələb etməsinə baxmayaraq, məlumatların real bərpası əsas məqsəd və nəticə deyildi.", "Çünki yalnız reklam nümayiş etdirirdi.", "Çünki heç bir sistemə zərər vermirdi.", "Çünki yalnız mobil telefonlarda işləyirdi."]}, {"id": 96, "m": "İKT", "q": "Aşağıdakı İT terminlərini onların düzgün izahları ilə uyğunlaşdırın:\t\nTerminlər: 1.Software\n2.Hardware\n3.Malware\n4.Firmware\n5.Middleware\n\nİzahlar: a)Proqramlar arasında əlaqə yaradan vasitəçi proqram\nb)Kompüterin fiziki qurğuları\nc)Zərərli proqram təminatı\nd)Proqram təminatı\ne)Avadanlığın işləməsini idarə edən daxili proqram", "o": ["1-d, 2-b, 3-c, 4-e, 5-a", "1-b, 2-d, 3-e, 4-a, 5-c", "1-c, 2-a, 3-b, 4-d, 5-e", "1-e, 2-c, 3-a, 4-b, 5-d"]}, {"id": 97, "m": "İKT", "q": "Sıxılmış arxiv faylın  uzantısını göstər", "o": [".zip", ".png", ".mp4", ".html"]}, {"id": 98, "m": "İKT", "q": "Sistem bərpası üçün nə lazımdır?", "o": ["Backup", "Şrift", "Rəsm", "Zoom"]}, {"id": 99, "m": "İKT", "q": "Hücum öncəsi xəbərdarlıq olur?", "o": ["Çox vaxt olmur", "Hər zaman olur", "Mesaj gəlir", "Reklam düşür"]}, {"id": 100, "m": "İKT", "q": "Ən çox hansı istifadəçi hədəfdir?", "o": ["Təcrübəsiz", "Pro dizayner", "Ofis meneceri", "Konstruktor"]}];
+    const INZIBATCI_QUESTIONS = [{"id": 1, "m": "Proqram təminatının quraşdırılması", "q": "Kompüterdə prosessorun (CPU) və operativ yaddaşın (RAM) qarşılıqlı fəaliyyəti ilə bağlı hansı fikir doğrudur?", "o": ["CPU əmrləri icra edir və məlumatları emal edir, RAM isə işləyən proqram və məlumatları müvəqqəti saxlayır.", "CPU məlumatları daimi saxlayır, RAM isə bütün hesablama əməliyyatlarını yerinə yetirir.", "RAM əmrləri icra edir, CPU isə yalnız məlumatları yaddaşa ötürür.", "CPU yalnız xarici yaddaş qurğuları ilə işləyir, RAM isə məlumatları çap edir."]}, {"id": 2, "m": "Proqram təminatının quraşdırılması", "q": "Ana platanın (Motherboard) kompüter sistemində əsas funksiyası hansıdır?", "o": ["Kompüterin əsas aparat komponentləri arasında fiziki əlaqəni və məlumat mübadiləsini təmin etmək.", "Bütün məlumatları uzunmüddətli yaddaşda saxlamaq.", "Qrafik təsvirləri emal edərək monitora ötürmək.", "Elektrik enerjisini prosessorun hesablamalarına çevirmək."]}, {"id": 3, "m": "Proqram təminatının quraşdırılması", "q": "SSD və RAM yaddaş qurğularının əsas fərqi hansı variantda düzgün izah edilmişdir?", "o": ["SSD məlumatları enerji kəsildikdə də saxlayır, RAM isə enerji kəsildikdə müvəqqəti məlumatları itirir.", "SSD yalnız müvəqqəti məlumat saxlayır, RAM isə məlumatları daimi qoruyur.", "Hər iki yaddaş növü enerji kəsildikdə bütün məlumatları itirir", "RAM məlumatları daimi saxlayır, SSD isə yalnız proqramların icrası üçün istifadə olunur."]}, {"id": 4, "m": "Proqram təminatının quraşdırılması", "q": "Prosessorun keş yaddaşının (Cache Memory) əsas funksiyası nədir?", "o": ["Prosessorun tez-tez istifadə etdiyi məlumat və əmrlərə daha sürətli çıxışını təmin etmək.", "Kompüterdə bütün faylların ehtiyat nüsxəsini yaratmaq", "Operativ yaddaşın fiziki tutumunu artırmaq.", "Kompüterin elektrik enerjisini tənzimləmək."]}, {"id": 5, "m": "Proqram təminatının quraşdırılması", "q": "Qrafik prosessorun (GPU-Graphics Processing Unit) əsas vəzifəsi hansı variantda düzgün göstərilmişdir?", "o": ["Çoxsaylı  nüvələr hesabına paralel riyazi hesablamalar apararaq vektor və həndəsi məlumatları rast təsvirlərə (piksellərə) çevirmək və kadrların render prosesini sürətləndirmək.", "Əməliyyat sisteminin nüvə proseslərini idarə etmək, giriş-çıxış qurğuları arasında kəsilmələri tənzimləmək və ardıcıl məntiqi əməliyyatları yüksək tezliklə yerinə yetirmək.", "Sistemin müvəqqəti emal olunan maşın kodlarını və aktiv tətbiqlərin verilənlərini enerji kəsilənə qədər yüksək sürətdə buferləşdirərək saxlamaq.", "Rəqəmsal audio siqnalları analoq dalğalara çevirmək və şifrələnmiş şəbəkə paketlərinin marşrutlaşdırılmasını aparat səviyyəsində təmin etmək."]}, {"id": 6, "m": "Proqram təminatının quraşdırılması", "q": "RGB (255, 255, 255) nədir?", "o": ["Ağ", "Qara", "Boz", "Mavi"]}, {"id": 7, "m": "Proqram təminatının quraşdırılması", "q": "2 düym neçə sm-dir?", "o": ["5,08 sm", "8,05 sm", "5 sm", "5,05 sm"]}, {"id": 8, "m": "Proqram təminatının quraşdırılması", "q": "RGB (255, 0, 0) hansı rəngi göstərir?", "o": ["Qırmızı", "Yaşıl", "Mavi", "Ağ"]}, {"id": 9, "m": "Proqram təminatının quraşdırılması", "q": "Təsvirin ölçüləri 3 düym ölçüsündə. Realıqda neçə santımetrdir?", "o": ["7,62 sm", "8,62 sm", "6,72 sm", "5,72 sm"]}, {"id": 10, "m": "Proqram təminatının quraşdırılması", "q": "Autentifikasiya Təhlükəsizliyi və Brauzer Hücum vektorları.İstifadəçi sessiyasını idarə etmək üçün JWT(JSON Web Token) tokeninin brauzerdə localStorage əvəzinə HttpOnly, Secure an SameSite=Strict bayraqlı Cookie-də saxlanılmasının əsas arxitektur səbəbi nədir?", "o": ["HttpOnly bayrağı tokenin JavaScript (document.cookie) vasitəsilə oxumasının qarşısını alaraq XSS(Cross-Site Scripting) hücumları zamanı tokenin oğurlanmasını əngəlləyir, SameSite isə CSRF(Cross-Site Request Forgery) riskini minimuma endirir.", "localStorage yalnız 5 KB məlumat saxlaya bildiyi üçün böyük həcmli JWT tokenləri oraya yerləşmir", "Cookie-lər server tərəfində simmetrik şifrələndiyi üçün HTTPS protokoluna ehtiyac qalmır", "localStorage hər HTTP sorğusunda avtomatk olaraq Authorization  başlığına (header əlavə olunduğu üçün şəbəkə trafikini yükləyir."]}, {"id": 11, "m": "Proqram təminatının quraşdırılması", "q": "Brauzerdə HTML səhifəsinin elementlərinin vizual tərtibatını, rənglərini, şriftlərini və müxtəlif ekran ölçülərinə uyğunlaşmasını (responsive dizayn) hansı texnologiya təmin edir?", "o": ["CSS", "SQL", "Node.js", "REST API"]}, {"id": 12, "m": "Proqram təminatının quraşdırılması", "q": "İstifadəçi veb-saytda giriş (login) düyməsini basdıqda daxil edilən parolun verilənlər bazasındakı qeydlə yoxlanılması və istifadəçi sessiyasının təsdiqlənməsi əsasən hansı tərəfdə icra olunur?", "o": ["Backend", "Frontend", "DOM ağacı", "CSS Grid"]}, {"id": 13, "m": "Proqram təminatının quraşdırılması", "q": "Unix/Linux sistemlərində geniş istifadə olunan .tar.gz formatının iş prinsipi hansı varianda düzgün izah edilmişdir ?", "o": ["tar əvvəlcə fayl və qovluqları metadataları (icazələr, sahiblik, zaman damğaları) ilə birlikdə vahid sıxlaşdırılmamış konteynerlərdə birləşdirilir, daha sonra gzip həmin vahid axını vahid axını DEFLATE alqoritmi ilə sıxlaşdırılır", "gz fayllları bloklara ayrılır, tar isə hər bir faylı müstəqil şəkildə  LZMA2 alqoritmi ilə sıxlaşdıraraq indeksləyr.", "tar alqoritmi faylları itkili (lossy) üsulla sıxlaşdırır, gz isə yalnız qovluq strukturunu və fayl icazələrini şifrələyir.", ".tar.gz yalnız Windows mühitində reyestr açarlarını arxivləşdirmək üçün nəzərdə tutulub və POSİX fayl icazələrini dəstəkləmir."]}, {"id": 14, "m": "Proqram təminatının quraşdırılması", "q": "Arxiv faylları məsələn, .zip və ya .rar) əsasən hansı məqsədlə istifadə olunur?", "o": ["Bir və ya bir neçə faylı bir yerdə toplamaq, ölçüsünü kiçiltmək və asan göndərmək üçün", "Yalnız bir faylın  ölçüsünü kiçiltmək və asan göndərmək üçün", "Brauzer tarixçəsini silmək və kompüteri ransomware-dən qorumaq üçün", "Yalnız şəkil və videoların həcmini kiçiltmək üçün."]}, {"id": 15, "m": "Proqram təminatının quraşdırılması", "q": "Vektor qrafikanın raster qrafikadan əsas üstünlüyü nədir?", "o": ["Keyfiyyət itirmədən miqyaslana bilir", "Daha az yaddaş tutur", "Daha çox rəng dəstəkləyir", "Daha sürətli açılır"]}, {"id": 16, "m": "Proqram təminatının quraşdırılması", "q": "CMYK hansı sahədə daha çox istifadə olunur?", "o": ["Çap işlərində", "Video montajda", "Oyunlarda", "Veb dizaynda"]}, {"id": 17, "m": "Proqram təminatının quraşdırılması", "q": "RGB modelində rənglər necə formalaşır?", "o": ["İşığın toplanması ilə (additive)", "Boyaların qarışması ilə", "Filtrlərlə", "Kölgə ilə"]}, {"id": 18, "m": "Proqram təminatının quraşdırılması", "q": "DPI və PPI arasındakı fərq nədir?", "o": ["DPI çap, PPI ekran üçün istifadə olunur", "Eyni anlayışdır", "DPI video üçündür", "PPI printer üçündür"]}, {"id": 19, "m": "Proqram təminatının quraşdırılması", "q": "Excel-də A1=70. =IF(A1>=50,\"Keçdi\",\"Kəsildi\") nəticəsi?", "o": ["Keçdi", "Kəsildi", "75", "Xəta"]}, {"id": 20, "m": "Proqram təminatının quraşdırılması", "q": "Açıq kodlu (Open Source) proqram nədir?", "o": ["Kodu hamıya açıq olan, istəyən şəxsin baxıb dəyişdirə bildiyi proqram-məs (Linux)", "Qapalı mənbəli proqram", "Yalnız pulla satılan proqram", "Yalnız bir istifadəçi üçün nəzərdə tutulan proqram"]}, {"id": 21, "m": "Proqram təminatının quraşdırılması", "q": "Mesh topologiyasında əlaqə sayı çox olur, səbəb?", "o": ["Hər cihaz bir-birinə bağlıdır", "Tək kabel", "Router yoxdur", "Switch yoxdur"]}, {"id": 22, "m": "Proqram təminatının quraşdırılması", "q": "Star topologiyasında hansı qurğu əsasdır?", "o": ["Switch", "Router", "Hub", "Navigator"]}, {"id": 23, "m": "Proqram təminatının quraşdırılması", "q": "Bus topologiyası hansı kabeldən istifadə edir?", "o": ["Koaksal", "HDMI", "USB", "VGA"]}, {"id": 24, "m": "Proqram təminatının quraşdırılması", "q": "Mesh topologiyası harada istifadə olunur?", "o": ["Böyük və etibarlılığının vacib olduğu şəbəkələrdə", "Kiçik və etibarlılığının vacib olduğu şəbəkələrdə", "Kiçik müəssilərdə", "Ev şəbəkəsində"]}, {"id": 25, "m": "Proqram təminatının quraşdırılması", "q": "Star topologiyası nəyi artırır?", "o": ["Etibarlılığı", "Limitləri", "Xətanı", "Qiyməti"]}, {"id": 26, "m": "Proqram təminatının quraşdırılması", "q": "Kompüter şəbəkələrində topologiyaların quruluşu və məlumat ötürülməsi xüsusiyyətləri nəzərə alınmaqla, aşağıdakı vəziyyətlərdən hansında ulduz (Star) topologiyasının mərkəzi qurğusunun sıradan çıxması bütün şəbəkənin fəaliyyətini dayandırır, lakin bir kompüterin və ya ona gedən kabelin sıradan çıxması digər kompüterlərin əlaqəsinə təsir etmir?", "o": ["Bütün kompüterlərin ayrıca kabel vasitəsilə mərkəzi kommutatora (Switch) qoşulduğu və məlumat mübadiləsinin həmin mərkəzi qurğu üzərindən həyata keçirildiyi topologiyada", "Bütün kompüterlərin vahid magistral kabelə qoşulduğu və məlumatların ümumi ötürmə mühitindən istifadə etdiyi topologiyada", "Hər bir kompüterin iki qonşu kompüterlə əlaqələndirildiyi və məlumatların halqa boyunca ötürüldüyü topologiyada", "Hər bir kompüterin digər bütün kompüterlərlə birbaşa əlaqəyə malik olduğu və alternativ ötürmə yollarının mövcud olduğu topologiyada"]}, {"id": 27, "m": "Proqram təminatının quraşdırılması", "q": "Ring topologiyası hansı formada çalışır?", "o": ["Halqa", "Xətt", "Kvadrat", "Üçbucaq"]}, {"id": 28, "m": "Proqram təminatının quraşdırılması", "q": "Bus topologiyasında xəta nəticəsi?", "o": ["Şəbəkə dayanır", "Sürət artır", "Heç bir dəyişiklik olmur", "Wi-Fi açılır"]}, {"id": 29, "m": "Proqram təminatının quraşdırılması", "q": "Kompüterdə eyni vaxtda bir neçə proqram işlədilir. RAM yaddaşının həcmi artırıldıqda sistemin məhsuldarlığına təsir edən əsas amil hansıdır?", "o": ["Eyni vaxtda daha çox proqram və məlumatın operativ yaddaşda saxlanılmasına imkan yaranır, diskə müraciət ehtiyacı azala bilər.", "Prosessorun takt tezliyi avtomatik olaraq artır.", "Daimi yaddaş qurğusunun (SSD) fiziki tutumu genişlənir", "Videokartın qrafik emal sürəti mütləq iki dəfə artır."]}, {"id": 30, "m": "Proqram təminatının quraşdırılması", "q": "Prosessor tez-tez istifadə etdiyi məlumatları daha sürətli əldə etmək üçün keş yaddaşından istifadə edir. L1, L2 və L3 keş yaddaşları ilə bağlı hansı fikir doğrudur", "o": ["Prosessor tez-tez istifadə etdiyi məlumatları daha sürətli əldə etmək üçün keş yaddaşından istifadə edir. L1, L2 və L3 keş yaddaşları ilə bağlı hansı fikir doğrudur", "L3 keş yaddaşı həmişə L1-dən daha sürətlidir və daha kiçik tutuma malikdir.", "Keş yaddaşı yalnız kompüter söndürüldükdə məlumatları qorumaq üçün istifadə edilir.", "Keş yaddaşı əməliyyat sisteminin quraşdırıldığı əsas yaddaş qurğusudur."]}, {"id": 31, "m": "Proqram təminatının quraşdırılması", "q": "Bir kompüterin IP ünvanı 192.168.10.25, alt şəbəkə maskası isə 255.255.255.0-dır. Bu şəbəkədə kompüterin şəbəkə ünvanı hansıdır?", "o": ["192.168.10.0", "192.168.10.25", "192.168.0.0", "255.255.255.0"]}, {"id": 32, "m": "Proqram təminatının quraşdırılması", "q": "Məlumatların etibarlılığını artırmaq üçün iki diskdə eyni məlumatların saxlanılması tələb olunur. Bu məqsədlə hansı RAID səviyyəsi istifadə edilir?", "o": ["RAID 1 – məlumatların güzgülənməsi (Mirroring).", "RAID 0 – məlumatların disklər arasında bölüşdürülməsi.", "RAID 5 – məlumatların paritet informasiyası ilə saxlanılması.", "RAID 6 – ikiqat paritet informasiyasından istifadə."]}, {"id": 33, "m": "Proqram təminatının quraşdırılması", "q": "İstifadəçi brauzerin ünvan sətrinə www.example.com yazır. Kompüter həmin domen adına uyğun IP ünvanını müəyyən etmək üçün hansı xidmətdən istifadə edir?", "o": ["DNS – domen adlarını IP ünvanlarına çevirmək üçün istifadə olunur.", "DHCP – domen adlarını MAC ünvanlarına çevirmək üçün istifadə olunur.", "FTP – domen adlarını IP ünvanlarına çevirmək üçün istifadə olunur.", "SMTP – domen adlarını şəbəkə ünvanlarına çevirmək üçün istifadə olunur."]}, {"id": 34, "m": "Proqram təminatının quraşdırılması", "q": "Real vaxt rejimində video yayımı həyata keçirən tətbiqdə bəzi paketlərin itirilməsi mümkündür, lakin gecikmənin minimum olması vacibdir. Hansı nəqliyyat protokolu bu məqsəd üçün daha uyğun ola bilər?", "o": ["UDP – bağlantı yaratmadan məlumat ötürür və TCP ilə müqayisədə daha az əlavə nəzarət mexanizminə malikdir.", "TCP – hər bir paketin çatdırılmasını təsdiqləmədən ötürür", "FTP – real vaxt rejimində məlumat paketlərini marşrutlaşdırır.", "SMTP – video məlumatlarını ötürmək üçün nəzərdə tutulmuş nəqliyyat protokoludur."]}, {"id": 35, "m": "Proqram təminatının quraşdırılması", "q": "Şəbəkə vasitəsilə göndərilən məlumatın marşrutlaşdırılması, məntiqi ünvanlaşdırılması və müxtəlif şəbəkələr arasında ötürülməsi OSI modelinin hansı səviyyəsinin əsas funksiyasıdır?", "o": ["Şəbəkə səviyyəsi (Network Layer).", "Nəqliyyat səviyyəsi (Transport Layer).", "Kanal səviyyəsi (Data Link Layer).", "Tətbiqi səviyyə (Application Layer)."]}, {"id": 36, "m": "Proqram təminatının quraşdırılması", "q": "Kompüterdə fiziki RAM yaddaşı tam dolduqda əməliyyat sistemi diskdəki müəyyən sahədən əlavə yaddaş kimi istifadə edir. Bu mexanizm necə adlanır?", "o": ["Virtual yaddaş (Virtual Memory).", "Keş yaddaşı (Cache Memory).", "Daimi yaddaş (ROM).", "Registr yaddaşı (Register Memory)."]}, {"id": 37, "m": "Proqram təminatının quraşdırılması", "q": "Kompüter şəbəkəsində OSI modelinin üçüncü səviyyəsi hansı funksiyanı yerinə yetirir?", "o": ["Şəbəkələrarası marşrutlaşdırmanı və məntiqi ünvanlaşdırmanı təmin edir.", "Məlumatların fiziki kabel vasitəsilə ötürülməsini təmin edir.", "Tətbiqlər arasında məlumat mübadiləsini idarə edir.", "Məlumatların sıxılmasını və şifrələnməsini həyata keçirir."]}, {"id": 38, "m": "Proqram təminatının quraşdırılması", "q": "Kompüter sistemində RAID 1 texnologiyasının əsas məqsədi nədir?", "o": ["Məlumatların iki diskdə eyni vaxtda saxlanılması ilə ehtiyatlılığı təmin etmək.", "Məlumatları bir neçə disk arasında bölüşdürərək yazma sürətini artırmaq.", "Disklərin yaddaş tutumunu proqram vasitəsilə birləşdirmək.", "Prosessorun hesablama sürətini artırmaq."]}, {"id": 39, "m": "Proqram təminatının quraşdırılması", "q": "TCP protokolunu UDP protokolundan fərqləndirən əsas xüsusiyyət hansıdır?", "o": ["Məlumatların ardıcıllığını və etibarlı çatdırılmasını təmin etmək üçün əlaqə yönümlü mexanizmdən istifadə edir.", "Məlumatları yalnız lokal şəbəkə daxilində ötürür.", "Məlumatların ötürülməsində heç vaxt təkrar göndərmədən istifadə etmir.", "Yalnız simsiz şəbəkələrdə işləyir."]}, {"id": 40, "m": "Proqram təminatının quraşdırılması", "q": "Şəbəkə təhlükəsizliyi – Firewall\nMüəssisənin lokal şəbəkəsinə daxil olan və oradan çıxan trafikə müəyyən edilmiş qaydalar əsasında nəzarət etmək, icazəsiz bağlantıları bloklamaq üçün hansı texnologiyadan istifadə olunur?", "o": ["Firewall – şəbəkə trafikini təhlükəsizlik qaydalarına əsasən filtrləyir.", "DHCP – icazəsiz şəbəkə trafikini avtomatik şifrələyir.", "DNS – bütün zərərli proqramları kompüterdən silir.", "RAID – şəbəkəyə daxil olan paketləri analiz edərək bloklayır."]}, {"id": 41, "m": "Proqram təminatının quraşdırılması", "q": "Windows əməliyyat sistemində proqram cavab vermədikdə və istifadəçi onu bağlaya bilmədikdə hansı əməliyyat daha məqsədəuyğundur?", "o": ["Task Manager vasitəsilə həmin proqramın prosesini End Task əmri ilə dayandırmaq.", "Disk Management vasitəsilə sistem diskini deaktiv etmək.", "Device Manager vasitəsilə prosessoru söndürmək.", "Disk Cleanup vasitəsilə proqramın prosesini silmək."]}, {"id": 42, "m": "Proqram təminatının quraşdırılması", "q": "Kompüterə yeni SSD qoşulub, lakin File Explorer-də görünmür. Disk Management bölməsində disk Unallocated kimi göstərilir. Yeni bölmə yaratmaq üçün hansı əməliyyat aparılmalıdır?", "o": ["Unallocated sahədə New Simple Volume seçərək bölmə yaratmaq, formatlaşdırmaq və disk hərfi təyin etmək.", "Task Manager-də SSD prosesini End Task etmək.", "Device Manager-də prosessorun sürücüsünü yeniləmək.", "Windows Defender vasitəsilə diski skan etmək."]}, {"id": 43, "m": "Proqram təminatının quraşdırılması", "q": "Windows sistemində kompüterə qoşulmuş printerin yanında sarı nida işarəsi görünür. Bu vəziyyət ən çox nəyi göstərir?", "o": ["Qurğunun sürücüsü ilə bağlı problem və ya qurğunun düzgün işləməməsi ehtimalını", "Printerin yaddaşında kifayət qədər boş yer olduğunu.", "Kompüterin RAM yaddaşının avtomatik artdığını.", "Printerin şəbəkə sürətinin maksimum olduğunu."]}, {"id": 44, "m": "Proqram təminatının quraşdırılması", "q": "Windows sistemində müəyyən xidmətin (Service) avtomatik başlaması, lakin istifadəçinin həmin xidməti müvəqqəti dayandırmaq istəməsi halında hansı bölmədən istifadə edilməlidir?", "o": ["Services (services.msc) bölməsindən xidməti seçərək Stop əmrini vermək.", "Disk Management vasitəsilə sistem bölməsini silmək.", "File Explorer vasitəsilə Windows qovluğunu adlandırmaq.", "File Explorer vasitəsilə Windows qovluğunu adlandırmaq."]}, {"id": 45, "m": "Proqram təminatının quraşdırılması", "q": "Windows əməliyyat sistemində yeni proqram quraşdırıldıqdan sonra sistemdə problemlər yaranıb. İstifadəçi şəxsi sənədlərini silmədən əvvəlki sistem vəziyyətinə qayıtmaq istəyir. Hansı vasitə daha uyğundur?", "o": ["System Restore vasitəsilə əvvəlki bərpa nöqtəsinə qayıtmaq.", "Disk Cleanup vasitəsilə bütün sistem fayllarını silmək.", "Task Manager vasitəsilə bütün istifadəçi hesablarını bağlamaq.", "Device Manager vasitəsilə bütün qurğuları deaktiv etmək."]}, {"id": 46, "m": "Proqram təminatının quraşdırılması", "q": "Windows-da NTFS fayl sistemindən istifadə edilən diskdə istifadəçinin müəyyən qovluğa yalnız oxumaq hüququna malik olması tələb olunur. Hansı parametr tətbiq edilməlidir?", "o": ["Security bölməsində istifadəçiyə Read icazəsi vermək.", "Disk Management-də qovluğu Unallocated etmək.", "Task Manager-də istifadəçinin proseslərini artırmaq.", "Device Manager-də qovluğun sürücüsünü yeniləmək."]}, {"id": 47, "m": "Proqram təminatının quraşdırılması", "q": "Windows əməliyyat sistemində proqramların və sistem komponentlərinin konfiqurasiya parametrlərinin saxlanıldığı mərkəzləşdirilmiş verilənlər bazası hansıdır?", "o": ["Windows Registry.", "Task Scheduler.", "Disk Cleanup.", "Recycle Bin."]}, {"id": 48, "m": "Proqram təminatının quraşdırılması", "q": "Windows sistemində IP ünvanı, alt şəbəkə maskası və standart şlüz haqqında ətraflı məlumat əldə etmək üçün hansı əmr istifadə olunur?", "o": ["ipconfig /all", "format C:", "taskkill /im explorer.exe", "diskpart clean"]}, {"id": 49, "m": "Proqram təminatının quraşdırılması", "q": "İstifadəçi müəyyən proqramın hər gün avtomatik olaraq saat 09:00-da işə düşməsini istəyir. Windows-da hansı idarəetmə vasitəsindən istifadə etməlidir?", "o": ["Task Scheduler vasitəsilə gündəlik vaxt cədvəli üzrə tapşırıq yaratmaq.", "Device Manager vasitəsilə proqramın sürücüsünü dəyişmək.", "Disk Management vasitəsilə yeni bölmə yaratmaq.", "Windows Defender vasitəsilə proqramı karantinə almaq."]}, {"id": 50, "m": "Proqram təminatının quraşdırılması", "q": "Windows normal rejimdə açılarkən sürücü və ya proqram konfliktinə görə problemlər yaranır. Sistemi minimum sayda sürücü və xidmətlə başladaraq nasazlığı araşdırmaq üçün hansı rejim seçilməlidir?", "o": ["Safe Mode.", "Sleep Mode.", "Hibernate Mode.", "Airplane Mode."]}, {"id": 51, "m": "Proqram təminatının quraşdırılması", "q": "LAN şəbəkəsinin xüsusiyyətləri\nBir müəssisənin eyni binasında yerləşən 40 kompüter, printer və server vahid şəbəkədə birləşdirilib. Bu şəbəkənin əsas xüsusiyyəti hansıdır?", "o": ["Məhdud coğrafi ərazidə qurulan və lokal resursların paylaşılmasını təmin edən LAN şəbəkəsidir.", "Yalnız simsiz rabitə vasitəsilə işləyən qlobal şəbəkədir.", "Müxtəlif ölkələrdə yerləşən şəbəkələri birləşdirən WAN şəbəkəsidir.", "Yalnız simsiz rabitə vasitəsilə işləyən qlobal şəbəkədir."]}, {"id": 52, "m": "Proqram təminatının quraşdırılması", "q": "Bir şirkətin Bakı, Gəncə və İstanbul şəhərlərində yerləşən filialları vahid korporativ şəbəkədə birləşdirilib. Bu əlaqəni təmin edən şəbəkə növü hansıdır", "o": ["WAN – böyük coğrafi ərazilərdə yerləşən şəbəkələri birləşdirən geniş ərazi şəbəkəsidir.", "PAN – yalnız bir şəxsin şəxsi cihazlarını birləşdirən şəbəkədir.", "LAN – yalnız bir otaq daxilində işləyən şəbəkədir.", "CAN – yalnız bir kompüterin daxili komponentlərini birləşdirən şəbəkədir."]}, {"id": 53, "m": "Proqram təminatının quraşdırılması", "q": "Aşağıdakı fikirlərdən hansı LAN və WAN şəbəkələri arasındakı əsas fərqi düzgün ifadə edir?", "o": ["LAN məhdud coğrafi ərazini, WAN isə daha geniş coğrafi əraziləri əhatə edir.", "LAN yalnız optik kabellə, WAN isə yalnız simsiz texnologiya ilə işləyir.", "LAN internet tələb edir, WAN isə internetdən istifadə edə bilməz.", "LAN yalnız serverlərdən, WAN isə yalnız fərdi kompüterlərdən ibarət olur."]}, {"id": 54, "m": "Proqram təminatının quraşdırılması", "q": "Müəssisədəki LAN şəbəkəsinin internetə çıxışını təmin etmək və müxtəlif IP şəbəkələri arasında məlumat paketlərini ötürmək tələb olunur. Hansı qurğu əsas funksiyanı yerinə yetirir?", "o": ["Router – müxtəlif IP şəbəkələri arasında paketləri marşrutlaşdırır.", "Switch – müxtəlif şəbəkələr arasında IP marşrutlarını avtomatik müəyyənləşdirir.", "Repeater – IP ünvanlarını paylayır.", "Hub – məlumat paketlərinin ən optimal marşrutunu seçir."]}, {"id": 55, "m": "Proqram təminatının quraşdırılması", "q": "Bir şirkətin Bakıdakı ofisi ilə xarici ölkədə yerləşən filialı arasında məlumat ötürülməsi zamanı gecikmə yüksəkdir. Bu vəziyyətin əsas səbəblərindən biri hansıdır?", "o": ["Böyük coğrafi məsafə, ötürmə marşrutları və aralıq şəbəkə qurğuları gecikməni artıra bilər.", "WAN şəbəkələrində məlumatlar heç vaxt paketlərə bölünmür.", "LAN şəbəkəsində MAC ünvanlarının mövcud olmaması.", "WAN şəbəkələrində router qurğularının istifadə edilməməsi."]}, {"id": 56, "m": "Proqram təminatının quraşdırılması", "q": "Şirkət əməkdaşı evdən işləyərkən müəssisənin daxili LAN resurslarına təhlükəsiz şəkildə qoşulmaq istəyir. Hansı texnologiyadan istifadə etmək daha məqsədəuyğundur?", "o": ["VPN – internet üzərindən şifrələnmiş bağlantı yaradaraq uzaqdan təhlükəsiz giriş təmin edir.", "Hub – uzaq kompüterə avtomatik IP ünvanı verir.", "Repeater – məlumatları şifrələyərək internetə çıxarır.", "Bluetooth – müəssisənin bütün filiallarını birləşdirir."]}, {"id": 57, "m": "Proqram təminatının quraşdırılması", "q": "Müəssisə öz daxili məlumat sistemini yalnız əməkdaşları üçün əlçatan edir, lakin müəyyən məlumatları tərəfdaş şirkətlərlə də təhlükəsiz paylaşmaq istəyir. Bu halda hansı yanaşma düzgündür?", "o": ["Daxili sistem Intranet, səlahiyyət verilmiş tərəfdaşlara açılan məhdud giriş isə Extranet adlanır.", "Hər iki sistem yalnız internet provayderləri tərəfindən idarə olunur.", "Intranet yalnız qlobal internetə açıq olur, Extranet isə tamamilə oflayn işləyir.", "Intranet və Extranet eyni anlayışdır və aralarında fərq yoxdur."]}, {"id": 58, "m": "Proqram təminatının quraşdırılması", "q": "Bir müəssisədə eyni fiziki LAN infrastrukturu üzərində Mühasibatlıq, İnsan Resursları və İT şöbələrinin şəbəkə trafikini məntiqi olaraq bir-birindən ayırmaq tələb olunur. Hansı texnologiyadan istifadə edilməlidir?", "o": ["VLAN – vahid fiziki şəbəkəni məntiqi olaraq ayrı-ayrı yayım domenlərinə bölür.", "WAN – bütün kompüterlərin fiziki məsafəsini azaldır.", "DNS – kompüterləri şöbələrə görə avtomatik qruplaşdırır.", "FTP – lokal şəbəkədə trafik bölmələri yaradır."]}, {"id": 59, "m": "Proqram təminatının quraşdırılması", "q": "Windows əməliyyat sistemində istifadəçi hesablarının idarə edilməsində (User Account Control – UAC) əsas məqsəd nədir?", "o": ["İcazəsiz dəyişikliklərin qarşısını almaq və inzibati səlahiyyət tələb edən əməliyyatları təsdiqləmək.", "Kompüterin operativ yaddaşının həcmini avtomatik artırmaq.", "Sərt diskin fiziki nasazlıqlarını aradan qaldırmaq.", "Şəbəkənin ötürmə sürətini yüksəltmək."]}, {"id": 60, "m": "Proqram təminatının quraşdırılması", "q": "Bir şəhərin müxtəlif rayonlarında yerləşən dövlət müəssisələri yüksək sürətli rabitə infrastrukturu vasitəsilə birləşdirilir. Bu şəbəkə növü hansıdır?", "o": ["MAN – şəhər miqyaslı şəbəkədir və LAN şəbəkələrini şəhər daxilində birləşdirə bilər.", "PAN – şəxsi cihazlar arasında qısa məsafəli şəbəkədir.", "SAN – yalnız printerlər arasında yaradılan şəbəkədir.", "WLAN – yalnız kabel vasitəsilə yaradılan qlobal şəbəkədir."]}, {"id": 61, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Kompüter laboratoriyasında işçi elektrik naqilinin izolyasiyasının zədələndiyini aşkar edir. Bu zaman əməyin mühafizəsi baxımından ən düzgün davranış hansıdır?", "o": ["Avadanlığın istifadəsini dayandırmaq, təhlükəli sahəyə müdaxiləni məhdudlaşdırmaq və məsul şəxsə məlumat vermək.", "Naqili izolyasiya lentilə örtərək işi davam etdirmək.", "Nasazlığı yalnız iş günü bitdikdən sonra bildirmək.", "Avadanlığı aşağı güclə işlətmək."]}, {"id": 62, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İşəgötürən işçiləri kompüter avadanlıqları ilə təmin edib, lakin təhlükəsizlik təlimatı keçməyib. Bu vəziyyət necə qiymətləndirilməlidir?", "o": ["İşəgötürən əməyin mühafizəsi üzrə öhdəliklərini tam yerinə yetirməyib.", "İşəgötürən bütün öhdəliklərini yerinə yetirib.", "İşəgötürən bütün öhdəliklərini yerinə yetirib.", "Təlimat yalnız rəhbər vəzifələrdə çalışanlara aiddir."]}, {"id": 63, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Əmək Məcəlləsinin 215-ci maddəsi hansı məsələyə aiddir?", "o": ["İşəgötürənin əməyin mühafizəsi üzrə vəzifələrinə.", "İşçinin illik məzuniyyət müddətinə.", "Əməkhaqqının hesablanması qaydalarına.", "Əmək müqaviləsinin müddətinə."]}, {"id": 64, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İT laboratoriyasında kompüterlərin havalandırma dəlikləri sənədlərlə örtülüb və avadanlıqlar həddindən artıq qızır. Əsas təhlükə hansıdır?", "o": ["Avadanlığın həddindən artıq qızması nəticəsində yanğın və texniki nasazlıq riskinin artması.", "Monitorun təsvir ölçüsünün avtomatik azalması.", "İnternet bağlantısının sürətinin artması.", "Operativ yaddaşın avtomatik genişlənməsi."]}, {"id": 65, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İşçi iş yerində təhlükəli vəziyyət aşkar etdikdə hansı hüquqa malikdir?", "o": ["Təhlükə barədə məlumat vermək və qanunvericiliklə nəzərdə tutulmuş qaydada təhlükəsiz əmək şəraiti tələb etmək.", "Təhlükəni gizlətmək.", "Avadanlığın nasazlığını öz hesabına aradan qaldırmaq məcburiyyətində olmaq.", "Rəhbərliyin icazəsi olmadan elektrik qurğularını təmir etmək."]}, {"id": 66, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Kompüter laboratoriyasında yanğın təhlükəsi yarandıqda hansı prinsip əsas götürülməlidir?", "o": ["İnsanların təhlükəsizliyini təmin etmək, xəbərdarlıq etmək və təxliyə qaydalarına əməl etmək.", "Əvvəlcə bütün kompüterləri söndürüb məlumatları saxlamaq.", "Avadanlıqları otaqdan çıxarmağa çalışmaq.", "Yanğının səbəbini müəyyənləşdirmədən işə davam etmək."]}, {"id": 67, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Əmək Məcəlləsinin 216-cı maddəsi əsasən hansı öhdəlikləri müəyyən edir?", "o": ["İşçilərin əməyin mühafizəsi üzrə vəzifələrini.", "İşəgötürənin vergi öhdəliklərini", "Müəssisənin maliyyə hesabatlarını.", "İşçilərin ixtisas dərəcələrinin müəyyən edilməsini."]}, {"id": 68, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İşçi monitor qarşısında uzun müddət fasiləsiz işləyir və iş yerinin düzgün təşkil edilməməsi nəticəsində fiziki narahatlıq yaranır. Bu problemin qarşısının alınması hansı sahəyə aiddir?", "o": ["Ergonomik təhlükəsizlik.", "Şəbəkə təhlükəsizliyi.", "Kriptoqrafiya.", "Verilənlər bazasının idarə edilməsi."]}, {"id": 69, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İşəgötürən təhlükəli avadanlıqdan istifadəni dayandırmadan işçilərdən işi davam etdirməyi tələb edir. Bu yanaşmanın əsas hüquqi problemi nədir?", "o": ["İşəgötürənin təhlükəsiz əmək şəraiti yaratmaq öhdəliyinə zidd olması.", "İşçinin iş vaxtının azaldılması.", "İşçinin məzuniyyət hüququnun pozulması.", "Müəssisənin kompüter yaddaşının azalması."]}, {"id": 70, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İş yerində elektrik avadanlıqlarının torpaqlanmasının əsas məqsədi nədir?", "o": ["Elektrik sızması zamanı elektrik vurması riskini azaltmaq.", "Kompüterin prosessor sürətini artırmaq.", "İnternet bağlantısını qorumaq.", "Monitorun parlaqlığını tənzimləmək"]}, {"id": 71, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İşəgötürən işçilərə təhlükəsizlik qaydalarını izah edir, lakin qoruyucu vasitələri təmin etmir. Bu halda hansı nəticə doğrudur?", "o": ["Təhlükəsizlik üzrə öhdəliklər yalnız təlimatlandırma ilə məhdudlaşmır; tələb olunan təhlükəsiz şərait və vasitələr də təmin edilməlidir.", "Təlimat keçirildiyinə görə bütün öhdəliklər yerinə yetirilmiş sayılır.", "Qoruyucu vasitələr yalnız işçinin şəxsi seçiminə bağlıdır.", "Bu məsələ əmək qanunvericiliyinə aid deyil."]}, {"id": 72, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Əməyin mühafizəsi sisteminin əsas məqsədi hansıdır?", "o": ["İşçilərin həyatını və sağlamlığını qorumaq, istehsalat xəsarətlərinin və peşə xəstəliklərinin qarşısını almaq.", "Yalnız müəssisənin gəlirlərini artırmaq.", "İşçilərin iş saatlarını artırmaq.", "Kompüterlərin texniki göstəricilərini yüksəltmək."]}, {"id": 73, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Təhlükəsizlik. Trojan proqramlarının əsas xüsusiyyəti nədir?", "o": ["Özünü faydalı proqram kimi göstərir", "Şəkil yaradır", "Musiqi oynadır", "Fayl sıxır"]}, {"id": 74, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Kompüter laboratoriyasında işçi elektrik cihazını yaş əllə elektrik şəbəkəsindən ayırmağa çalışır. Bu davranış niyə təhlükəlidir?", "o": ["Elektrik cərəyanının insan bədənindən keçməsi riskini artırır.", "Kompüterin operativ yaddaşını silir.", "Şəbəkənin IP ünvanını dəyişir.", "Monitorun təsvir keyfiyyətini azaldır."]}, {"id": 75, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Əmək qanunvericiliyinə və əməyin mühafizəsi tələblərinə dövlət nəzarətini hansı qurum həyata keçirir?", "o": ["Dövlət Əmək Müfəttişliyi Xidməti.", "Dövlət Gömrük Komitəsi.", "Mərkəzi Bank.", "Dövlət Statistika Komitəsi."]}, {"id": 76, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İş yerində işıqlandırmanın qeyri-kafi olması hansı riskə səbəb ola bilər?", "o": ["Göz yorğunluğuna, görmə gərginliyinə və iş zamanı səhvlərin artmasına.", "Prosessorun hesablama sürətinin artmasına.", "Kompüterin yaddaş tutumunun azalmasına", "Şəbəkə protokollarının dəyişməsinə."]}, {"id": 77, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İşçi təhlükəsizlik təlimatında göstərilən qaydaları pozaraq avadanlıqdan təyinatı üzrə istifadə etmir. Bu halda hansı prinsip pozulur?", "o": ["İşçinin əməyin mühafizəsi qaydalarına riayət etmək vəzifəsi.", "İşəgötürənin vergi ödəmək vəzifəsi.", "İşçinin məzuniyyət hüququ.", "Müəssisənin maliyyə hesabatı prinsipi."]}, {"id": 78, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "İT laboratoriyasında yanğınsöndürmə vasitələrinin mövcud olmasının əsas məqsədi nədir?", "o": ["Yanğın təhlükəsi zamanı müvafiq qaydalara uyğun ilkin müdaxilə imkanını təmin etmək.", "Elektrik avadanlıqlarının sürətini artırmaq.", "Otağın temperaturunu daimi azaltmaq.", "Kompüterlərin tozlanmasının qarşısını almaq."]}, {"id": 79, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Kompüter laboratoriyasında elektrik uzadıcılarına normadan artıq sayda cihaz qoşulub. Bu vəziyyətin əsas təhlükəsi nədir?", "o": ["Elektrik xəttinin həddindən artıq yüklənməsi, qızma və yanğın riskinin yaranması.", "Kompüterin ekran ölçüsünün böyüməsi", "Faylların avtomatik sıxılması", "Əməliyyat sisteminin yenilənməsi."]}, {"id": 80, "m": "Sağlamlıq və əməyin mühafizəsi", "q": "Əməyin mühafizəsi üzrə təlimatlandırmanın əsas funksiyası hansıdır?", "o": ["İşçiləri təhlükələr, təhlükəsiz iş üsulları və fövqəladə hallarda davranış qaydaları ilə tanış etmək.", "İşçilərin əməkhaqqını müəyyənləşdirmək.", "Kompüter proqramlarının lisenziyasını yoxlamaq.", "Müəssisənin internet sürətini ölçmək."]}, {"id": 81, "m": "İKT", "q": "Dizayner reklam posterini həm veb-saytda, həm də çap məhsulunda istifadə etmək istəyir. Hansı yanaşma daha düzgündür?", "o": ["Ekran üçün RGB, çap üçün isə CMYK rəng modelindən istifadə etmək.", "Hər iki halda yalnız RGB istifadə etmək.", "Hər iki halda yalnız CMYK istifadə etmək.", "Hər iki halda rəng modelini nəzərə almamaq."]}, {"id": 82, "m": "İKT", "q": "Windows 10-da ekran görüntüsü almaq üçün klaviatura qisayolun seçin", "o": ["Win + Print Screen", "Ctrl + P", "Alt + Z", "Shift + S"]}, {"id": 83, "m": "İKT", "q": "Brauzerdə yeni tab üçün əlçatan kombinasiyanı seçin", "o": ["Ctrl + T", "Ctrl + Y", "Alt + K", "Shift + L"]}, {"id": 84, "m": "İKT", "q": "Brauzerdə açılan tab bağlamaq üçün olan kombinasıyanı göstər", "o": ["Ctrl + W", "Ctrl + P", "Ctrl + J", "Alt + W"]}, {"id": 85, "m": "İKT", "q": "Fayl sistemi 4 KB klaster ölçüsündən istifadə edir. Ölçüsü 10 KB olan fayl diskdə neçə KB yer tutacaq?", "o": ["12 KB", "10 KB", "14 KB", "16 KB"]}, {"id": 86, "m": "İKT", "q": "Diskdə klasterin ölçüsü 8 KB, faylın ölçüsü isə 33 KB-dır. Fayl neçə klasterdə yerləşdiriləcək və ümumilikdə neçə KB yer tutacaq?", "o": ["5 klaster, 40 KB", "4 klaster, 32 KB", "6 klaster, 48 KB", "5 klaster, 33 KB"]}, {"id": 87, "m": "İKT", "q": "Klaster ölçüsü 4 KB olan diskdə hər biri 1 KB ölçüsündə 6 fayl saxlanılır. Faylların diskdə tutduğu ümumi yer nə qədərdir?", "o": ["24 KB", "6 KB", "12 KB", "16 KB"]}, {"id": 88, "m": "İKT", "q": "Klaster ölçüsünün böyük seçilməsinin əsas mənfi cəhəti hansıdır?", "o": ["Kiçik fayllarda istifadə olunmayan disk sahəsinin artması.", "Faylların avtomatik silinməsi.", "Operativ yaddaşın azalması.", "Prosessorun sürətinin aşağı düşməsi."]}, {"id": 89, "m": "İKT", "q": "İşçiyə bankın təhlükəsizlik əməkdaşı adından zəng edilir və hesab məlumatları tələb olunur. Bu hücum növü necə adlanır?", "o": ["Vishing", "Phishing", "Smishing", "Spoofing"]}, {"id": 90, "m": "İKT", "q": "İstifadəçiyə saxta bank səhifəsinə yönləndirən elektron məktub göndərilir. Məqsəd onun giriş məlumatlarını əldə etməkdir. Bu hansı hücum növüdür?", "o": ["Phishing", "Brute Force", "Spoofing", "Vishing"]}, {"id": 91, "m": "İKT", "q": "Sosial mühəndislik hücumlarından qorunmaq üçün ən düzgün yanaşma hansıdır?", "o": ["Şəxsiyyəti və sorğunun həqiqiliyini müstəqil kanalla yoxlamaq, şübhəli keçidlərə daxil olmamaq.", "Tanış görünən bütün məktubları açmaq.", "Şifrəni telefonla tələb edən şəxslərə təqdim etmək.", "SMS vasitəsilə gələn bütün keçidlərə etibar etmək."]}, {"id": 92, "m": "İKT", "q": "RGB modelindən CMYK modelinə keçidin əsas səbəbi nədir?", "o": ["Ekran üçün nəzərdə tutulmuş rəng modelini çap texnologiyasına uyğunlaşdırmaq.", "Şəklin piksel sayını artırmaq.", "Faylın ölçüsünü mütləq sıfıra endirmək.", "Şəklin ölçülərini dəyişmək."]}, {"id": 93, "m": "İKT", "q": "Ransomware hücumuna məruz qalmış kompüterdə fayllar açılmır və onların uzantıları dəyişdirilib. Bu vəziyyət nəyi göstərir?", "o": ["Faylların şifrələnmiş və əlçatmaz vəziyyətə gətirilmiş ola biləcəyini.", "Faylların avtomatik sıxıldığını.", "Kompüterin yaddaşının genişləndirildiyini.", "Monitorun təsvir ölçüsünün dəyişdiyini."]}, {"id": 94, "m": "İKT", "q": "NotPetya hücumunun geniş yayılmasının nəticələrindən biri nə olmuşdur?", "o": ["Müxtəlif ölkələrdə təşkilatların kompüter sistemlərinin və iş proseslərinin ciddi şəkildə pozulması.", "Bütün internet şəbəkələrinin sürətinin artması.", "Əməliyyat sistemlərinin avtomatik yenilənməsi.", "Kompüter viruslarının tamamilə yox olması."]}, {"id": 95, "m": "İKT", "q": "NotPetya niyə klassik ransomware-dən fərqləndirilir?", "o": ["Çünki fidyə tələb etməsinə baxmayaraq, məlumatların real bərpası əsas məqsəd və nəticə deyildi.", "Çünki yalnız reklam nümayiş etdirirdi.", "Çünki heç bir sistemə zərər vermirdi.", "Çünki yalnız mobil telefonlarda işləyirdi."]}, {"id": 96, "m": "İKT", "q": "Aşağıdakı İT terminlərini onların düzgün izahları ilə uyğunlaşdırın:\t\nTerminlər: 1.Software\n2.Hardware\n3.Malware\n4.Firmware\n5.Middleware\n\nİzahlar: a)Proqramlar arasında əlaqə yaradan vasitəçi proqram\nb)Kompüterin fiziki qurğuları\nc)Zərərli proqram təminatı\nd)Proqram təminatı\ne)Avadanlığın işləməsini idarə edən daxili proqram", "o": ["1-d, 2-b, 3-c, 4-e, 5-a", "1-b, 2-d, 3-e, 4-a, 5-c", "1-c, 2-a, 3-b, 4-d, 5-e", "1-e, 2-c, 3-a, 4-b, 5-d"]}, {"id": 97, "m": "İKT", "q": "Sıxılmış arxiv faylın  uzantısını göstər", "o": [".zip", ".png", ".mp4", ".html"]}, {"id": 98, "m": "İKT", "q": "Sistem bərpası üçün nə lazımdır?", "o": ["Backup", "Şrift", "Rəsm", "Zoom"]}, {"id": 99, "m": "İKT", "q": "Hücum öncəsi xəbərdarlıq olur?", "o": ["Çox vaxt olmur", "Hər zaman olur", "Mesaj gəlir", "Reklam düşür"]}, {"id": 100, "m": "İKT", "q": "Ən çox hansı istifadəçi hədəfdir?", "o": ["Təcrübəsiz", "Pro dizayner", "Ofis meneceri", "Konstruktor"]}];
+    const KARIYERA_QUESTIONS = [{"id": 1, "m": "Kreativlik və Beyin Həmləsi", "q": "Kreativlik (yaradıcı düşüncə) əsasən hansı bacarığı ifadə edir?", "o": ["Mövcud problemlərə və tapşırıqlara ənənəvi, şablon yanaşmalardan kənar baxaraq yeni, orijinal və praktik faydalı ideyalar yaratmaq.", "Yalnız mövcud qaydaları dəyişdirmədən olduğu kimi təkrar icra etmək.", "Yalnız incəsənət və rəssamlıq sahəsində fəaliyyət göstərmək.", "Qeyri-müəyyən şəraitdə qərar qəbul etməkdən tamamilə imtina etmək."]}, {"id": 2, "m": "Kreativlik və Beyin Həmləsi", "q": "Kreativ düşüncənin əsas xüsusiyyətlərindən biri olan 'çevik düşüncə' (mental çeviklik) nəyi bildirir?", "o": ["Bir yanaşma işləmədikdə tez bir zamanda başqa üsula keçə bilmək və fərqli ideyaları bir-biri ilə əlaqələndirmək.", "Yalnız ilk ağıla gələn standart fikirdə sonadək israr etmək.", "Praktiki tətbiqi olmayan nəzəriyyələri yadda saxlamaq.", "Səhv etməmək üçün heç bir yeni addım atmamaq."]}, {"id": 3, "m": "Kreativlik və Beyin Həmləsi", "q": "Yaradıcı prosesin ardıcıl mərhələləri hansı variantda düzgün göstərilmişdir?", "o": ["Hazırlıq və problemin dərki → İnkubasiya → İnspirasiya → Qiymətləndirmə və tətbiq", "Qiymətləndirmə və tətbiq → İnspirasiya → Hazırlıq → İnkubasiya", "İnkubasiya → Tətbiq → Müsahibə → Arxivləmə", "Planlaşdırma → Dərhal tənqid → Ləğv etmə → Hesabat"]}, {"id": 4, "m": "Kreativlik və Beyin Həmləsi", "q": "Yaradıcı prosesdə 'inkubasiya' (düşüncənin yetişməsi) mərhələsinin mahiyyəti nədir?", "o": ["Məsələnin arxa planda analiz olunması və beynin fərqli assosiasiyalar qurması üçün vaxt və zehni sərbəstlik verilməsi.", "İrəli sürülən ilk ideyanın dərhal tənqid edilərək rədd olunması.", "Layihənin yalnız maliyyə və vergi xərclərinin hesablanması.", "Namizədlərlə işə qəbul müsahibəsinin keçirilməsi."]}, {"id": 5, "m": "Kreativlik və Beyin Həmləsi", "q": "Beyin həmləsi (Brainstorming) metodunun əsas məqsədi nədir?", "o": ["Qısa müddət ərzində iştirakçıların daxili maneələrini və tənqid qorxusunu aradan qaldıraraq maksimum sayda ideya toplamaq.", "Yalnız rəhbərin fikrini mütləq həqiqət kimi qəbul etmək.", "İdeya irəli sürənləri dərhal qiymətləndirib səhvlərini göstərmək.", "Yalnız uzunmüddətli illik maliyyə hesabatı hazırlamaq."]}, {"id": 6, "m": "Kreativlik və Beyin Həmləsi", "q": "Beyin həmləsinin ilkin mərhələsində hansı qayda əsas götürülür?", "o": ["İlkin mərhələdə tənqidə yox demək — irəli sürülən heç bir ideya dərhal rədd edilməməli və tənqid olunmamalıdır.", "Yalnız ən az xərc tələb edən ideyalar qeyd olunmalıdır.", "Həmkarların ideyalarını birləşdirmək və inkişaf etdirmək qəti qadağandır.", "Sessiya vaxt məhdudiyyəti olmadan və mövzudan kənar aparılır."]}, {"id": 7, "m": "Kreativlik və Beyin Həmləsi", "q": "Beyin həmləsinin keçirilmə mərhələlərinə hansı ardıcıllıq daxildir?", "o": ["Məqsəd və problemin elan edilməsi → Qaydaların xatırladılması → İdeyaların sərbəst toplanması → Qruplaşdırma və təhlil → Seçim və fəaliyyət planı", "CV-lərin yoxlanılması → Müsahibə → Əmək müqaviləsi → Hesabat", "Vergi bəyannaməsi → Audit → Bank hesabı → Qeydiyyat", "Tənqid → Rədd etmə → Səhvlərin cərimələnməsi → Bağlanış"]}, {"id": 8, "m": "Yumşaq Bacarıqlar (Soft Skills)", "q": "Yumşaq bacarıqlar (Soft skills) sərt bacarıqlardan (Hard skills) nə ilə fərqlənir?", "o": ["Ünsiyyət, komanda işi, EQ və problem həlletmə kimi bütün peşə sahələri üçün universal əhəmiyyət daşıyan şəxsi və sosial keyfiyyətlər toplusudur.", "Yalnız proqramlaşdırma dillərini və texniki alətləri bilməyi ifadə edir.", "Yalnız fiziki güc tələb edən istehsalat sahələrinə aiddir.", "Yalnız mühasibat uçotu və riyazi hesablamalarla məhdudlaşır."]}, {"id": 9, "m": "Yumşaq Bacarıqlar (Soft Skills)", "q": "Emosional intellekt (EQ) iş mühitində hansı bacarığı ifadə edir?", "o": ["Öz emosiyalarını tanımaq və idarə etmək, eyni zamanda həmkarların və müştərilərin hisslərini başa düşərək empatiya qurmaq.", "Yalnız tapşırıqları son tarixdən gec təhvil vermək.", "Komanda üzvlərinin fikirlərini dinləmədən qərar vermək.", "Yalnız texniki cədvəl və düsturları əzbərləmək."]}, {"id": 10, "m": "Yumşaq Bacarıqlar (Soft Skills)", "q": "Vaxtın idarə edilməsi (Time Management) bacarığının əsas prinsipi nədir?", "o": ["Tapşırıqları vaciblik və təcililik dərəcəsinə görə prioritetləşdirmək və işləri son tarixə (deadline) qədər keyfiyyətlə tamamlamaq.", "Bütün işləri eyni anda yarımçıq icra etmək.", "Son tarixi (deadline) və planlaşdırmanı nəzərə almamaq.", "Tapşırıqların bölgüsündən tamamilə imtina etmək."]}, {"id": 11, "m": "Yumşaq Bacarıqlar (Soft Skills)", "q": "Yumşaq bacarıqların inkişaf etdirilməsi yollarına hansılar aiddir?", "o": ["Özünüqiymətləndirmə və əks-əlaqə almaq, komanda layihələrində və könüllülük fəaliyyətində iştirak etmək, təlim və praktiki məşğələlərə qatılmaq.", "Həmkarlardan və rəhbərlikdən heç bir rəy almamaq və təlimlərdən uzaq durmaq.", "Yalnız təkbaşına, ünsiyyətsiz və qapalı şəraitdə işləmək.", "Yeni iş şəraitinə və dəyişən qaydalara uyğunlaşmaqdan imtina etmək."]}, {"id": 12, "m": "Peşəkar İnkişaf", "q": "Müasir dövrdə peşəkar inkişafın əsasını təşkil edən prinsip hansıdır?", "o": ["'Ömürboyu öyrənmə' (Lifelong Learning) prinsipi", "'Birdəfəlik təhsil və dəyişməzlik' prinsipi", "'Təcrübədən və yeniliklərdən imtina' prinsipi", "'Yalnız nəzəriyyə ilə kifayətlənmə' prinsipi"]}, {"id": 13, "m": "Peşəkar İnkişaf", "q": "Peşəkar inkişafın ardıcıl mərhələlərində 'Fərdi İnkişaf Planının (IDP) hazırlanması' hansı addımdan dərhal sonra gəlir?", "o": ["Özünüqiymətləndirmə və ehtiyacların müəyyənləşdirilməsindən sonra", "Karyera fəaliyyəti tam başa çatdıqdan sonra", "Heç bir təhlil aparılmadan və məqsəd qoyulmadan əvvəl", "Yalnız praktiki tətbiq bitdikdən sonra"]}, {"id": 14, "m": "Peşəkar İnkişaf", "q": "Peşəkar inkişaf üsullarından olan 'İş yerində öyrənmə' (On-the-job training) nəyi nəzərdə tutur?", "o": ["Yeni layihələrdə iştirak, rotasiya (fərqli şöbələrdə təcrübə) və çətin tapşırıqların icrası yolu ilə təcrübə toplamaq.", "İş yerinə getmədən yalnız nəzəri kitablar oxumaq.", "Yeni layihə və tapşırıqlardan uzaq durmaq.", "Yalnız özünütəhsil platformalarında video izləmək."]}, {"id": 15, "m": "Müəssisə və İdarəetmə", "q": "Müəssisə anlayışının əsas mahiyyəti hansı variantda düzgün verilmişdir?", "o": ["İctimai tələbatın ödənilməsi və mənfəət (gəlir) əldə edilməsi məqsədilə məhsul istehsal edən, iş görən və ya xidmət göstərən müstəqil təsərrüfat subyektidir.", "Yalnız mənfəət güdməyən qeyri-kommersiya ictimai birliyidir.", "Yalnız dövlət orqanlarından ibarət inzibati idarədir.", "Heç bir iqtisadi və kommersiya funksiyası olmayan qurumdur."]}, {"id": 16, "m": "Müəssisə və İdarəetmə", "q": "'Müəssisə' və 'Təşkilat' anlayışları arasındakı əsas fərq nədir?", "o": ["'Təşkilat' daha geniş anlayışdır (qeyri-kommersiya qurumlarını və dövlət orqanlarını da əhatə edir), müəssisə isə əsasən təsərrüfat-istehsal, iş və ya xidmət subyektidir.", "Heç bir məna fərqi yoxdur və hər ikisi yalnız xeyriyyə fondlarını bildirir.", "Müəssisə yalnız beynəlxalq qurumlara, təşkilat isə yalnız kiçik dükanlara deyilir.", "Təşkilat yalnız mənfəət güdən kommersiya qurumlarını əhatə edir."]}, {"id": 17, "m": "Müəssisə və İdarəetmə", "q": "Özəl müəssisələrin əsas xarakterik xüsusiyyətlərinə hansılar aiddir?", "o": ["Xüsusi mülkiyyət forması, mənfəət yönümlülük, çevik qərar qəbuletmə, maliyyə müstəqilliyi və sahibkarlıq riski.", "Yalnız dövlət mülkiyyəti və mənfəətsiz sosial fəaliyyət.", "Maliyyə itkilərinin tamamilə dövlət büdcəsi hesabına ödənilməsi.", "Dövlət qeydiyyatı və hüquqi şəxs statusunun olmaması."]}, {"id": 18, "m": "Müəssisə və İdarəetmə", "q": "Özəl müəssisələr hansı təşkilati-hüquqi formalarda fəaliyyət göstərə bilər?", "o": ["Fərdi sahibkarlıq, Məhdud Məsuliyyətli Cəmiyyət (MMC), Səhmdar Cəmiyyət (ASC, QSC) və digər formalarda.", "Yalnız dövlət nazirliyi və icra hakimiyyəti formasında.", "Yalnız bələdiyyə orqanı formasında.", "Yalnız qeyri-hökumət təşkilatı (QHT) formasında."]}, {"id": 19, "m": "Müəssisə və İdarəetmə", "q": "Dövlət müəssisələrinin əsas fəaliyyət məqsədi nədir?", "o": ["Strateji sahələrin (energetika, nəqliyyat, kommunikasiya, müdafiə və s.) təminatı, ictimai xidmətlərin göstərilməsi və dövlətin sosial-iqtisadi siyasətinin icrası.", "Yalnız ayrı-ayrı fiziki şəxslərin şəxsi kommersiya mənfəətini artırmaq.", "Dövlət nəzarəti və auditindən tam kənar fəaliyyət göstərmək.", "Xüsusi sahibkarın şəxsi kapitalı hesabına idarə olunmaq."]}, {"id": 20, "m": "Müəssisə və İdarəetmə", "q": "Dövlət və özəl müəssisələrin maliyyə riski baxımından əsas fərqi nədir?", "o": ["Özəl müəssisələrdə bazar və maliyyə riski tamamilə sahibkarın və müəssisənin üzərinə düşür, dövlət müəssisələrində isə dövlət tənzimləməsi və dəstəyi ilə bölüşdürülür.", "Hər iki müəssisə növündə maliyyə riski xarici investorlara ötürülür.", "Heç bir müəssisə növündə iqtisadi və maliyyə riski mövcud deyil.", "Özəl müəssisələrin bütün maliyyə itkilərini dövlət büdcəsi ödəyir."]}, {"id": 21, "m": "Müəssisə və İdarəetmə", "q": "Müəssisələrin idarə edilməsində KPI (Əsas Performans Göstəriciləri) tətbiqinin məqsədi nədir?", "o": ["Hər bir şöbənin və əməkdaşın fəaliyyətini konkret, ölçülə bilən meyarlarla qiymətləndirmək və nəticəyönümlü iş mühiti formalaşdırmaq.", "Əməkdaşların fəaliyyətini heç bir meyar olmadan qiymətləndirmək.", "Müəssisədə rəqəmsallaşma və innovasiyaları dayandırmaq.", "İşçilərin rəy və təkliflərini dinləməyi tam ləğv etmək."]}, {"id": 22, "m": "Müəssisə və İdarəetmə", "q": "Müəssisənin təkmilləşdirilməsi üçün irəli sürülən yeni təkliflərin əsas meyarlarına hansılar daxildir?", "o": ["Problemin dəqiq müəyyən edilməsi, ölçülə bilənlik, iqtisadi cəhətdən əsaslandırılma, müəssisənin məqsədlərinə uyğunluq və icra planı.", "Heç bir xərc, vaxt və fayda hesablamasının aparılmaması.", "Müəssisənin ümumi strategiyası və dəyərlərinə zidd olması.", "Problemin və icra mərhələlərinin qeyri-müəyyən saxlanılması."]}, {"id": 23, "m": "Karyera Planlaşdırılması və İşaxtarma", "q": "Karyera məqsədlərinin müddətinə görə bölgüsündə 'ortamüddətli məqsədlər' hansı zaman aralığını əhatə edir?", "o": ["1 – 3 il", "6 ay – 1 il", "3 – 5 il və daha çox", "1 – 3 həftə"]}, {"id": 24, "m": "Karyera Planlaşdırılması və İşaxtarma", "q": "Karyera məqsədlərinin qurulmasında istifadə olunan SMART metodunda 'S' və 'T' hərfləri nəyi bildirir?", "o": ["Specific (Konkret) və Time-bound (Zamanla məhdudlaşdırılmış)", "Slow (Yavaş) və Total (Ümumi)", "Simple (Sadə) və Technical (Texniki)", "Safe (Təhlükəsiz) və Team (Komanda)"]}, {"id": 25, "m": "Karyera Planlaşdırılması və İşaxtarma", "q": "SMART metoduna əsasən 'İngilis dilini öyrənmək' əvəzinə 'İngilis dilində B2 səviyyəsinə çatmaq' hansı meyara uyğun nümunədir?", "o": ["Specific (Konkret)", "Threats (Təhdidlər)", "Delegation (Səlahiyyətlərin bölüşdürülməsi)", "Incubation (İnkubasiya)"]}, {"id": 26, "m": "Karyera Planlaşdırılması və İşaxtarma", "q": "Karyera planlaşdırılmasında SWOT təhlilinin 'W' və 'O' elementləri hansılardır?", "o": ["Weaknesses (Zəif tərəflər) və Opportunities (İmkanlar)", "Wages (Əməkhaqqı) və Orders (Əmrlər)", "Workflows (İş axınları) və Offices (Ofislər)", "Warnings (Xəbərdarlıqlar) və Outlooks (Baxışlar)"]}, {"id": 27, "m": "Karyera Planlaşdırılması və İşaxtarma", "q": "Effektiv CV (Tərcümeyi-hal) hazırlayarkən hansı qaydalara əməl edilməlidir?", "o": ["Aydın struktur (əlaqə, xülasə, xronoloji təcrübə, təhsil, dil/kompüter bacarıqları), vakansiyaya uyğunlaşdırma, dəqiqlik və 1–2 səhifəlik qısalıq.", "Bütün vakansiyalara dəyişdirilmədən eyni 10 səhifəlik mətnin göndərilməsi.", "İş təcrübəsinin xronoloji ardıcıllığının pozulması və orfoqrafik səhvlərə fikir verilməməsi.", "Əlaqə məlumatlarının və bacarıqların gizlədilməsi."]}, {"id": 28, "m": "Karyera Planlaşdırılması və İşaxtarma", "q": "Motivasiya məktubunun (Cover Letter) əsas məqsədi nədir?", "o": ["Namizədin məhz bu şirkəti və vəzifəni nə üçün seçdiyini və müəssisəyə hansı fayda verəcəyini qısa izah etmək.", "Yalnız namizədin doğum tarixini və ünvanını yazmaq.", "Şirkətin fəaliyyət sahəsi ilə maraqlanmadığını bildirmək.", "İş müsahibəsində iştirakdan imtina etmək."]}, {"id": 29, "m": "Karyera Planlaşdırılması və İşaxtarma", "q": "Karyeranın əsas növlərindən olan 'üfüqi (horizontal) karyera' nə deməkdir?", "o": ["Vəzifə səviyyəsi dəyişmədən yeni bilik və bacarıqların mənimsənilməsi, daha mürəkkəb layihələrin icrası və ya başqa sahə üzrə ixtisaslaşma.", "Təşkilat daxilində yalnız direktor vəzifəsinə yüksəliş.", "Peşəkar fəaliyyətin və öyrənmənin tam dayandırılması.", "Yalnız əməkhaqqının azaldılması."]}, {"id": 30, "m": "Karyera Planlaşdırılması və İşaxtarma", "q": "Uğurlu karyeranın qurulmasına təsir edən əsas amillərə hansılar daxildir?", "o": ["Özünüdərk və maraqlar, davamlı öyrənmə, təşəbbüskarlıq və məsuliyyət, peşəkar ünsiyyət mühiti.", "Dəyişən əmək bazarı tələblərinə məhəl qoymamaq və öyrənməyi dayandırmaq.", "Nəticəyə görə məsuliyyətdən yayınmaq və passiv qalmaq.", "Həmkarlar və rəhbərliklə ünsiyyətdən qaçmaq."]}];
+
+    const SUBJECTS = {
+      inzibatci: {
+        id: "inzibatci",
+        label: "İnzibatçı (İKT və Şəbəkə)",
+        shortLabel: "İnzibatçı",
+        defaultGroup: "İnzibatçı",
+        questions: INZIBATCI_QUESTIONS
+      },
+      kariyera: {
+        id: "kariyera",
+        label: "Kariyera",
+        shortLabel: "Kariyera",
+        defaultGroup: "Kariyera",
+        questions: KARIYERA_QUESTIONS
+      }
+    };
+
+    const OPTION_PERMS = [[2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3]];
+
+    function getSubjectConfig(subjectId) {
+      return SUBJECTS[subjectId] || SUBJECTS[DEFAULT_SUBJECT];
+    }
+
+    function getQuestionsForSubject(subjectId) {
+      return getSubjectConfig(subjectId).questions;
+    }
 
     let state = loadLocalState();
     let adminRecordsCache = {};
     let adminUnlocked = false;
     let liveListenerRef = null;
 
-    function normalizePersonKey(name, group) {
+    function normalizePersonKey(name, group, subjectId) {
       const n = String(name || "").trim().toLowerCase().replace(/\s+/g, " ");
       const g = String(group || "").trim().toLowerCase().replace(/\s+/g, " ");
-      return `${n}||${g}`;
+      const s = String(subjectId || DEFAULT_SUBJECT).trim().toLowerCase();
+      return `${s}||${n}||${g}`;
     }
 
     function createAttemptId() {
@@ -372,6 +505,7 @@
 
     function defaultState() {
       return {
+        subjectId: DEFAULT_SUBJECT,
         studentName: DEFAULT_NAME,
         studentGroup: DEFAULT_GROUP,
         attemptId: "",
@@ -387,11 +521,15 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
+        const subj = SUBJECTS[parsed.subjectId] ? parsed.subjectId : DEFAULT_SUBJECT;
         return {
           ...defaultState(),
           ...parsed,
+          subjectId: subj,
           studentName: typeof parsed.studentName === "string" ? parsed.studentName.trim() : "",
-          studentGroup: typeof parsed.studentGroup === "string" && parsed.studentGroup.trim() ? parsed.studentGroup.trim() : DEFAULT_GROUP,
+          studentGroup: typeof parsed.studentGroup === "string" && parsed.studentGroup.trim()
+            ? parsed.studentGroup.trim()
+            : getSubjectConfig(subj).defaultGroup,
           answers: parsed.answers && typeof parsed.answers === "object" ? parsed.answers : {}
         };
       } catch (e) {
@@ -412,8 +550,10 @@
       if (!sess || !sess.studentName) return;
       try {
         const map = loadSessionsMap();
-        const key = normalizePersonKey(sess.studentName, sess.studentGroup);
+        const subj = SUBJECTS[sess.subjectId] ? sess.subjectId : DEFAULT_SUBJECT;
+        const key = normalizePersonKey(sess.studentName, sess.studentGroup, subj);
         map[key] = {
+          subjectId: subj,
           studentName: sess.studentName,
           studentGroup: sess.studentGroup,
           attemptId: sess.attemptId || createAttemptId(),
@@ -491,14 +631,36 @@
     });
     window.addEventListener("offline", updateSyncBadge);
 
-    const OPTION_PERMS = [[2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3]];
-
-    function getShuffledOptions(qObj) {
-      const perm = OPTION_PERMS[(qObj.id - 1 + OPTION_PERMS.length) % OPTION_PERMS.length] || [0, 1, 2, 3];
+    function getShuffledOptions(qObj, subjectId = DEFAULT_SUBJECT) {
+      const offset = subjectId === "kariyera" ? 17 : 0;
+      const perm = OPTION_PERMS[(qObj.id - 1 + offset + OPTION_PERMS.length) % OPTION_PERMS.length] || [0, 1, 2, 3];
       return perm.map((origIdx) => ({
         text: qObj.o[origIdx],
         isCorrect: origIdx === 0
       }));
+    }
+
+    function selectSubject(subjectId) {
+      const cfg = getSubjectConfig(subjectId);
+      state.subjectId = cfg.id;
+
+      document.querySelectorAll("#subjectCardsContainer .subject-card").forEach((card) => {
+        if (card.getAttribute("data-subject") === cfg.id) {
+          card.classList.add("selected");
+        } else {
+          card.classList.remove("selected");
+        }
+      });
+
+      const groupInput = document.getElementById("studentGroup");
+      const currentVal = groupInput.value.trim();
+      if (!currentVal || currentVal === "İnzibatçı" || currentVal === "Kariyera") {
+        groupInput.value = cfg.defaultGroup;
+      }
+
+      document.getElementById("headerBrand").textContent =
+        `Onlayn Sınaq İmtahanı — ${cfg.shortLabel} (${cfg.questions.length} sual)`;
+      refreshStartScreenBanner();
     }
 
     function showExamScreen(screenName) {
@@ -507,6 +669,7 @@
       document.getElementById("studentResultScreen").classList.add("hidden");
 
       if (screenName === "start") {
+        selectSubject(state.subjectId || DEFAULT_SUBJECT);
         refreshStartScreenBanner();
         document.getElementById("startScreen").classList.remove("hidden");
       } else if (screenName === "exam") {
@@ -520,11 +683,12 @@
       const banner = document.getElementById("sessionInfoBanner");
       if (!banner) return;
       const ansCount = Object.keys(state.answers || {}).length;
+      const cfg = getSubjectConfig(state.subjectId);
       if (state.attemptId && state.studentName) {
         const statusText = state.submitted
           ? "Tamamlanmış sessiya var"
-          : `Aktiv sessiya: ${ansCount} / ${QUESTIONS.length} cavab`;
-        banner.textContent = `Hazırkı tələbə: ${state.studentName} (${state.studentGroup}) — ${statusText}. Başqa tələbə üçün adı dəyişib "İmtahana Başla" basın.`;
+          : `Aktiv sessiya: ${ansCount} / ${cfg.questions.length} cavab`;
+        banner.textContent = `Hazırkı tələbə: ${state.studentName} | Fənn: ${cfg.shortLabel} (${state.studentGroup}) — ${statusText}. Başqa tələbə üçün adı dəyişib "İmtahana Başla" basın.`;
         banner.classList.remove("hidden");
       } else {
         banner.classList.add("hidden");
@@ -532,10 +696,11 @@
     }
 
     function startExam(forceNewAttempt = false) {
+      const cfg = getSubjectConfig(state.subjectId);
       const nameInputEl = document.getElementById("studentName");
       const groupInputEl = document.getElementById("studentGroup");
       const rawName = nameInputEl.value.trim();
-      const rawGroup = groupInputEl.value.trim() || DEFAULT_GROUP;
+      const rawGroup = groupInputEl.value.trim() || cfg.defaultGroup;
 
       if (!rawName) {
         nameInputEl.focus();
@@ -549,12 +714,13 @@
       nameInputEl.value = rawName;
       groupInputEl.value = rawGroup;
 
-      const targetKey = normalizePersonKey(rawName, rawGroup);
-      const currentKey = normalizePersonKey(state.studentName, state.studentGroup);
+      const targetKey = normalizePersonKey(rawName, rawGroup, cfg.id);
+      const currentKey = normalizePersonKey(state.studentName, state.studentGroup, state.subjectId);
       const sessionsMap = loadSessionsMap();
 
       if (forceNewAttempt) {
         state = {
+          subjectId: cfg.id,
           studentName: rawName,
           studentGroup: rawGroup,
           attemptId: createAttemptId(),
@@ -567,6 +733,7 @@
         const existing = sessionsMap[targetKey];
         if (existing && existing.attemptId && !existing.submitted) {
           state = {
+            subjectId: cfg.id,
             studentName: rawName,
             studentGroup: rawGroup,
             attemptId: existing.attemptId,
@@ -577,6 +744,7 @@
           };
         } else {
           state = {
+            subjectId: cfg.id,
             studentName: rawName,
             studentGroup: rawGroup,
             attemptId: createAttemptId(),
@@ -587,6 +755,7 @@
           };
         }
       } else {
+        state.subjectId = cfg.id;
         state.studentName = rawName;
         state.studentGroup = rawGroup;
         if (!state.attemptId || state.submitted) {
@@ -605,10 +774,11 @@
     }
 
     function prepareNewStudentForm() {
+      const cfg = getSubjectConfig(state.subjectId);
       const nameInput = document.getElementById("studentName");
       const groupInput = document.getElementById("studentGroup");
       nameInput.value = "";
-      groupInput.value = DEFAULT_GROUP;
+      groupInput.value = cfg.defaultGroup;
       const notice = document.getElementById("startScreenNotice");
       notice.textContent = "Yeni tələbə üçün ad və soyad yazın, sonra 'İmtahana Başla / Davam Et' düyməsinə basın.";
       notice.classList.remove("hidden");
@@ -617,16 +787,19 @@
     }
 
     function backToStart() {
+      const cfg = getSubjectConfig(state.subjectId);
       document.getElementById("studentName").value = (state.attemptId && !state.submitted) ? (state.studentName || "") : "";
-      document.getElementById("studentGroup").value = state.studentGroup || DEFAULT_GROUP;
+      document.getElementById("studentGroup").value = state.studentGroup || cfg.defaultGroup;
       showExamScreen("start");
     }
 
     function resetCurrentSession() {
+      const cfg = getSubjectConfig(state.subjectId);
       const currentName = document.getElementById("studentName").value.trim() || state.studentName || DEFAULT_NAME;
-      const currentGroup = document.getElementById("studentGroup").value.trim() || state.studentGroup || DEFAULT_GROUP;
+      const currentGroup = document.getElementById("studentGroup").value.trim() || state.studentGroup || cfg.defaultGroup;
 
       state = {
+        subjectId: cfg.id,
         studentName: currentName,
         studentGroup: currentGroup,
         attemptId: "",
@@ -637,7 +810,7 @@
       };
       try {
         const map = loadSessionsMap();
-        delete map[normalizePersonKey(currentName, currentGroup)];
+        delete map[normalizePersonKey(currentName, currentGroup, cfg.id)];
         localStorage.setItem(SESSIONS_MAP_KEY, JSON.stringify(map));
       } catch (e) {}
       saveLocalState();
@@ -645,30 +818,35 @@
       document.getElementById("studentName").value = currentName;
       document.getElementById("studentGroup").value = currentGroup;
       const notice = document.getElementById("startScreenNotice");
-      notice.textContent = `${currentName} üçün aktiv cavablar sıfırlandı.`;
+      notice.textContent = `${currentName || "Tələbə"} (${cfg.shortLabel}) üçün aktiv cavablar sıfırlandı.`;
       notice.classList.remove("hidden");
       showExamScreen("start");
     }
 
     function updateAnsweredLabels() {
+      const questions = getQuestionsForSubject(state.subjectId);
       const count = Object.keys(state.answers || {}).length;
-      const text = `Cavablandırılıb: ${count} / ${QUESTIONS.length}`;
+      const text = `Cavablandırılıb: ${count} / ${questions.length}`;
       const topEl = document.getElementById("answeredCounter");
       const botEl = document.getElementById("bottomAnsweredInfo");
       if (topEl) topEl.textContent = text;
-      if (botEl) botEl.textContent = `100 sualdan ${count} sualı cavablandırmısınız.`;
+      if (botEl) botEl.textContent = `${questions.length} sualdan ${count} sualı cavablandırmısınız.`;
     }
 
     function renderAllQuestions() {
+      const cfg = getSubjectConfig(state.subjectId);
+      const questions = cfg.questions;
+      document.getElementById("headerBrand").textContent =
+        `Onlayn Sınaq İmtahanı — ${cfg.shortLabel} (${questions.length} sual)`;
       document.getElementById("activeStudentLabel").textContent =
-        `${state.studentName} (${state.studentGroup}) — Sessiya: ${state.attemptId}`;
+        `${state.studentName} | Fənn: ${cfg.shortLabel} (${state.studentGroup}) — Sessiya: ${state.attemptId}`;
       updateAnsweredLabels();
 
       const listEl = document.getElementById("allQuestionsList");
       listEl.innerHTML = "";
       const letters = ["A", "B", "C", "D"];
 
-      QUESTIONS.forEach((item) => {
+      questions.forEach((item) => {
         const card = document.createElement("div");
         card.className = "question-card";
         card.id = "q_card_" + item.id;
@@ -706,7 +884,7 @@
         qPre.textContent = `${item.id}. ${item.q}`;
         card.appendChild(qPre);
 
-        const opts = getShuffledOptions(item);
+        const opts = getShuffledOptions(item, cfg.id);
         const selectedIdx = state.answers[item.id];
 
         opts.forEach((opt, idx) => {
@@ -740,6 +918,10 @@
     }
 
     function buildDetailedReport() {
+      const cfg = getSubjectConfig(state.subjectId);
+      const questions = cfg.questions;
+      const letters = ["A", "B", "C", "D"];
+
       let correctCount = 0;
       let wrongCount = 0;
       let blankCount = 0;
@@ -749,57 +931,84 @@
       const blankQuestions = [];
       const details = [];
 
-      QUESTIONS.forEach((item) => {
+      questions.forEach((item) => {
         const chosenIdx = state.answers[item.id];
         const correctText = item.o[0];
-        const opts = getShuffledOptions(item);
+        const opts = getShuffledOptions(item, cfg.id);
+        const correctSlotIdx = opts.findIndex((o) => o.isCorrect);
+        const correctLetter = letters[correctSlotIdx] || "A";
+        const optionList = opts.map((o, idx) => ({
+          letter: letters[idx],
+          text: o.text,
+          isCorrect: o.isCorrect
+        }));
 
         if (chosenIdx === undefined || !opts[chosenIdx]) {
           blankCount++;
           blankQuestions.push(item.id);
           details.push({
             id: item.id,
+            module: item.m,
             text: item.q,
             status: "blank",
+            chosenIdx: -1,
+            chosenLetter: "",
             chosenText: "Boş buraxılıb",
-            correctText
+            correctLetter,
+            correctText,
+            options: optionList
           });
         } else {
           const chosenObj = opts[chosenIdx];
+          const chosenLetter = letters[chosenIdx] || "";
           if (chosenObj.isCorrect) {
             correctCount++;
             correctQuestions.push(item.id);
             details.push({
               id: item.id,
+              module: item.m,
               text: item.q,
               status: "correct",
+              chosenIdx,
+              chosenLetter,
               chosenText: chosenObj.text,
-              correctText
+              correctLetter,
+              correctText,
+              options: optionList
             });
           } else {
             wrongCount++;
             wrongQuestions.push({
               id: item.id,
+              chosenLetter,
               chosen: chosenObj.text,
+              correctLetter,
               correct: correctText
             });
             details.push({
               id: item.id,
+              module: item.m,
               text: item.q,
               status: "wrong",
+              chosenIdx,
+              chosenLetter,
               chosenText: chosenObj.text,
-              correctText
+              correctLetter,
+              correctText,
+              options: optionList
             });
           }
         }
       });
 
-      const total = QUESTIONS.length;
+      const total = questions.length;
       const percent = ((correctCount / total) * 100).toFixed(1);
 
       return {
         attemptId: state.attemptId || createAttemptId(),
         timestamp: new Date().toLocaleString("az-AZ"),
+        subjectId: cfg.id,
+        subjectName: cfg.shortLabel,
         name: state.studentName,
         group: state.studentGroup,
         correctCount,
@@ -814,9 +1023,164 @@
       };
     }
 
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function reconstructDetailsFromLegacyRecord(r) {
+      if (Array.isArray(r.details) && r.details.length > 0 && Array.isArray(r.details[0].options)) {
+        return r.details;
+      }
+      const subjId = r.subjectId || (String(r.group || "").toLowerCase().includes("kariyera") ? "kariyera" : "inzibatci");
+      const questions = getQuestionsForSubject(subjId);
+      const letters = ["A", "B", "C", "D"];
+      const okSet = new Set(Array.isArray(r.correctQuestions) ? r.correctQuestions : []);
+      const wrongMap = {};
+      if (Array.isArray(r.wrongQuestions)) {
+        r.wrongQuestions.forEach((w) => {
+          if (w && typeof w === "object") wrongMap[w.id] = w;
+        });
+      }
+      const existingDetailsMap = {};
+      if (Array.isArray(r.details)) {
+        r.details.forEach((d) => {
+          if (d && d.id !== undefined) existingDetailsMap[d.id] = d;
+        });
+      }
+
+      return questions.map((item) => {
+        const opts = getShuffledOptions(item, subjId);
+        const correctSlotIdx = opts.findIndex((o) => o.isCorrect);
+        const correctLetter = letters[correctSlotIdx] || "A";
+        const correctText = item.o[0];
+        const optionList = opts.map((o, idx) => ({
+          letter: letters[idx],
+          text: o.text,
+          isCorrect: o.isCorrect
+        }));
+
+        const prev = existingDetailsMap[item.id];
+        if (okSet.has(item.id) || (prev && prev.status === "correct")) {
+          return {
+            id: item.id,
+            module: item.m,
+            text: item.q,
+            status: "correct",
+            chosenIdx: correctSlotIdx,
+            chosenLetter: correctLetter,
+            chosenText: correctText,
+            correctLetter,
+            correctText,
+            options: optionList
+          };
+        }
+        const wObj = wrongMap[item.id];
+        if (wObj || (prev && prev.status === "wrong")) {
+          const chosenText = wObj ? wObj.chosen : (prev ? prev.chosenText : "");
+          const chosenSlotIdx = opts.findIndex((o) => o.text === chosenText);
+          const chosenLetter = chosenSlotIdx >= 0 ? letters[chosenSlotIdx] : (wObj && wObj.chosenLetter ? wObj.chosenLetter : "");
+          return {
+            id: item.id,
+            module: item.m,
+            text: item.q,
+            status: "wrong",
+            chosenIdx: chosenSlotIdx,
+            chosenLetter,
+            chosenText,
+            correctLetter,
+            correctText,
+            options: optionList
+          };
+        }
+        return {
+          id: item.id,
+          module: item.m,
+          text: item.q,
+          status: "blank",
+          chosenIdx: -1,
+          chosenLetter: "",
+          chosenText: "Boş buraxılıb",
+          correctLetter,
+          correctText,
+          options: optionList
+        };
+      });
+    }
+
+    function renderDetailedQuestionsHtml(detailsList, filterMode = "all") {
+      let html = "";
+      detailsList.forEach((d) => {
+        if (filterMode === "wrong" && d.status !== "wrong") return;
+        if (filterMode === "correct" && d.status !== "correct") return;
+        if (filterMode === "blank" && d.status !== "blank") return;
+
+        const statusBadge =
+          d.status === "correct"
+            ? `<span class="badge-ok">✔ DOĞRU</span>`
+            : d.status === "wrong"
+            ? `<span class="badge-bad">✖ YANLIŞ</span>`
+            : `<span class="badge-blank">• BOŞ BURAXILIB</span>`;
+
+        let optsHtml = `<div class="review-opt-list">`;
+        (d.options || []).forEach((opt, idx) => {
+          const isChosen = (d.chosenIdx === idx) || (d.status !== "blank" && opt.text === d.chosenText);
+          let cls = "review-opt";
+          let rightTag = "";
+
+          if (opt.isCorrect && isChosen) {
+            cls += " opt-correct";
+            rightTag = `<span class="review-tag-ok">✔ Seçdiyiniz cavab (Doğru)</span>`;
+          } else if (isChosen && !opt.isCorrect) {
+            cls += " opt-wrong";
+            rightTag = `<span class="review-tag-bad">✖ Seçdiyiniz cavab (Yanlış)</span>`;
+          } else if (opt.isCorrect && d.status !== "correct") {
+            cls += " opt-correct";
+            rightTag = `<span class="review-tag-ok">✔ Doğru cavab</span>`;
+          }
+
+          optsHtml += `
+            <div class="${cls}">
+              <div><strong>${escapeHtml(opt.letter)})</strong> ${escapeHtml(opt.text)}</div>
+              <div>${rightTag}</div>
+            </div>
+          `;
+        });
+        optsHtml += `</div>`;
+
+        let noteHtml = "";
+        if (d.status === "correct") {
+          noteHtml = `<div class="review-note"><span class="badge-ok">Nəticə: Doğru</span> — Seçilən variant: <strong>${escapeHtml(d.chosenLetter)}) ${escapeHtml(d.chosenText)}</strong></div>`;
+        } else if (d.status === "wrong") {
+          const chosenLabel = d.chosenLetter ? `${d.chosenLetter}) ${d.chosenText}` : d.chosenText;
+          const correctLabel = d.correctLetter ? `${d.correctLetter}) ${d.correctText}` : d.correctText;
+          noteHtml = `<div class="review-note"><span class="badge-bad">Nəticə: Yanlış</span> — Seçilən: <strong>${escapeHtml(chosenLabel)}</strong> | <span class="badge-ok">Doğru cavab:</span> <strong>${escapeHtml(correctLabel)}</strong></div>`;
+        } else {
+          const correctLabel = d.correctLetter ? `${d.correctLetter}) ${d.correctText}` : d.correctText;
+          noteHtml = `<div class="review-note"><span class="badge-blank">Nəticə: Boş buraxılıb</span> | <span class="badge-ok">Doğru cavab:</span> <strong>${escapeHtml(correctLabel)}</strong></div>`;
+        }
+
+        html += `
+          <div class="q-item">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <div><strong>${d.id}. Sual:</strong> ${escapeHtml(d.text)}</div>
+              <div>${statusBadge}</div>
+            </div>
+            ${optsHtml}
+            ${noteHtml}
+          </div>
+        `;
+      });
+      return html || `<p style="color:var(--muted);">Bu filtr üzrə sual yoxdur.</p>`;
+    }
+
     function finishExam() {
+      const questions = getQuestionsForSubject(state.subjectId);
       const answeredCount = Object.keys(state.answers || {}).length;
-      if (!confirm(`100 sualdan ${answeredCount} sualı cavablandırmısınız. İmtahanı bitirmək istədiyinizə əminsiniz?`)) return;
+      if (!confirm(`${questions.length} sualdan ${answeredCount} sualı cavablandırmısınız. İmtahanı bitirmək istədiyinizə əminsiniz?`)) return;
 
       if (!state.attemptId) {
         state.attemptId = createAttemptId();
@@ -870,31 +1234,34 @@
         });
     }
 
-    function renderStudentResult(report) {
+    function renderStudentResult(report, filterMode = "all") {
+      const subjLabel = report.subjectName || getSubjectConfig(report.subjectId).shortLabel;
       document.getElementById("resultSummary").innerHTML = `
-        <strong>${report.name}</strong> (${report.group}) —
+        <strong>${escapeHtml(report.name)}</strong> — Fənn: <strong>${escapeHtml(subjLabel)}</strong> (${escapeHtml(report.group)}) |
         <span class="badge-ok">Doğru: ${report.correctCount}</span> |
         <span class="badge-bad">Yanlış: ${report.wrongCount}</span> |
         <span class="badge-blank">Boş: ${report.blankCount}</span> |
         <strong>Nəticə: ${report.percent}%</strong>
       `;
 
-      let html = "";
-      report.details.forEach((d) => {
-        const tag =
-          d.status === "correct"
-            ? `<span class="badge-ok">[DOĞRU]</span>`
-            : d.status === "wrong"
-            ? `<span class="badge-bad">[YANLIŞ]</span>`
-            : `<span class="badge-blank">[BOŞ]</span>`;
-        html += `
-          <div class="q-item">
-            ${tag} <strong>Sual ${d.id}:</strong> ${d.text}<br/>
-            <span style="color:var(--muted);">Sizin cavabınız: ${d.chosenText} | Doğru cavab: ${d.correctText}</span>
-          </div>
-        `;
-      });
-      document.getElementById("resultBreakdown").innerHTML = html;
+      const fullDetails = reconstructDetailsFromLegacyRecord(report);
+      const filterBarHtml = `
+        <div class="filter-bar">
+          <button type="button" class="${filterMode === "all" ? "" : "secondary"} small" onclick="window.filterStudentResult('all')">Hamısı (${fullDetails.length})</button>
+          <button type="button" class="${filterMode === "wrong" ? "" : "secondary"} small" onclick="window.filterStudentResult('wrong')">Yanlışlar (${report.wrongCount})</button>
+          <button type="button" class="${filterMode === "correct" ? "" : "secondary"} small" onclick="window.filterStudentResult('correct')">Doğrular (${report.correctCount})</button>
+          <button type="button" class="${filterMode === "blank" ? "" : "secondary"} small" onclick="window.filterStudentResult('blank')">Boşlar (${report.blankCount})</button>
+        </div>
+      `;
+
+      document.getElementById("resultBreakdown").innerHTML =
+        filterBarHtml + renderDetailedQuestionsHtml(fullDetails, filterMode);
+    }
+
+    function filterStudentResult(mode) {
+      if (state.lastReport) {
+        renderStudentResult(state.lastReport, mode);
+      }
     }
 
     /* --- ŞİFRƏLİ ADMİN PANELİ --- */
@@ -1059,6 +1426,7 @@
         "Sıra",
         "Tarix / Saat",
         "Ad və Soyad",
+        "Fənn",
         "Qrup",
         "Doğru",
         "Yanlış",
@@ -1070,6 +1438,7 @@
       ];
 
       const rows = list.map((r, idx) => {
+        const subjName = r.subjectName || "İnzibatçı";
         const okNums = Array.isArray(r.correctQuestions) ? r.correctQuestions.join("; ") : "";
         const badNums = Array.isArray(r.wrongQuestions)
           ? r.wrongQuestions.map((w) => (typeof w === "object" ? w.id : w)).join("; ")
@@ -1079,6 +1448,7 @@
           idx + 1,
           r.timestamp || "",
           r.name || "",
+          subjName,
           r.group || "",
           r.correctCount ?? 0,
           r.wrongCount ?? 0,
@@ -1133,12 +1503,13 @@
 
       if (list.length === 0) {
         const tr = document.createElement("tr");
-        tr.innerHTML = `<td colspan="12" style="text-align:center; color:var(--muted);">Hələ ki tamamlanmış imtahan nəticəsi yoxdur.</td>`;
+        tr.innerHTML = `<td colspan="13" style="text-align:center; color:var(--muted);">Hələ ki tamamlanmış imtahan nəticəsi yoxdur.</td>`;
         tbody.appendChild(tr);
         return;
       }
 
       list.forEach((r, index) => {
+        const subjName = r.subjectName || "İnzibatçı";
         const okNums = Array.isArray(r.correctQuestions) && r.correctQuestions.length
           ? r.correctQuestions.join(", ")
           : "—";
@@ -1152,17 +1523,18 @@
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td>${index + 1}</td>
-          <td>${r.timestamp || "-"}</td>
-          <td><strong>${r.name || "-"}</strong></td>
-          <td>${r.group || "-"}</td>
+          <td>${escapeHtml(r.timestamp || "-")}</td>
+          <td><strong>${escapeHtml(r.name || "-")}</strong></td>
+          <td><span class="module-tag">${escapeHtml(subjName)}</span></td>
+          <td>${escapeHtml(r.group || "-")}</td>
           <td class="badge-ok">${r.correctCount ?? 0}</td>
           <td class="badge-bad">${r.wrongCount ?? 0}</td>
           <td class="badge-blank">${r.blankCount ?? 0}</td>
           <td><strong>${r.percent ?? 0}%</strong></td>
-          <td class="badge-ok">${okNums}</td>
-          <td class="badge-bad">${badNums}</td>
-          <td class="badge-blank">${blankNums}</td>
-          <td><button type="button" class="secondary small detail-btn" data-id="${r.attemptId}">Bax</button></td>
+          <td class="badge-ok">${escapeHtml(okNums)}</td>
+          <td class="badge-bad">${escapeHtml(badNums)}</td>
+          <td class="badge-blank">${escapeHtml(blankNums)}</td>
+          <td><button type="button" class="secondary small detail-btn" data-id="${escapeHtml(r.attemptId)}">Bax</button></td>
         `;
         tbody.appendChild(tr);
       });
@@ -1170,37 +1542,58 @@
       tbody.querySelectorAll(".detail-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const id = btn.getAttribute("data-id");
-          showStudentDetail(id);
+          showStudentDetail(id, "all");
         });
       });
     }
 
-    function showStudentDetail(attemptId) {
+    let activeAdminDetailId = "";
+
+    function showStudentDetail(attemptId, filterMode = "all") {
       if (!adminUnlocked) return;
       const r = adminRecordsCache[attemptId];
       if (!r) return;
+      activeAdminDetailId = attemptId;
 
       const box = document.getElementById("studentDetailBox");
       box.classList.remove("hidden");
 
-      const okList = (r.correctQuestions || []).join(", ") || "Yoxdur";
-      const badList =
-        (r.wrongQuestions || [])
-          .map((w) => `<strong>Sual ${w.id}:</strong> Seçdiyi: "${w.chosen}" → Doğru: "${w.correct}"`)
-          .join("<br/>") || "Yoxdur";
-      const blankList = (r.blankQuestions || []).join(", ") || "Yoxdur";
+      const subjName = r.subjectName || "İnzibatçı";
+      const fullDetails = reconstructDetailsFromLegacyRecord(r);
+
+      const filterBarHtml = `
+        <div class="filter-bar">
+          <button type="button" class="${filterMode === "all" ? "" : "secondary"} small" onclick="window.filterAdminDetail('all')">Hamısı (${fullDetails.length})</button>
+          <button type="button" class="${filterMode === "wrong" ? "" : "secondary"} small" onclick="window.filterAdminDetail('wrong')">Yanlışlar (${r.wrongCount ?? 0})</button>
+          <button type="button" class="${filterMode === "correct" ? "" : "secondary"} small" onclick="window.filterAdminDetail('correct')">Doğrular (${r.correctCount ?? 0})</button>
+          <button type="button" class="${filterMode === "blank" ? "" : "secondary"} small" onclick="window.filterAdminDetail('blank')">Boşlar (${r.blankCount ?? 0})</button>
+        </div>
+      `;
 
       box.innerHTML = `
-        <h3>${r.name} (${r.group}) — Ətraflı Sual Analizi</h3>
-        <p><strong>Tarix / Saat:</strong> ${r.timestamp || "-"} | <strong>Nəticə:</strong> ${r.percent ?? 0}%</p>
-        <p><span class="badge-ok">Doğru suallar (${r.correctCount}):</span> ${okList}</p>
-        <p><span class="badge-blank">Boş suallar (${r.blankCount}):</span> ${blankList}</p>
-        <div><span class="badge-bad">Yanlış suallar (${r.wrongCount}):</span><br/>${badList}</div>
+        <h3>${escapeHtml(r.name)} — Fənn: ${escapeHtml(subjName)} (${escapeHtml(r.group)}) — Ətraflı Sual Analizi</h3>
+        <p>
+          <strong>Tarix / Saat:</strong> ${escapeHtml(r.timestamp || "-")} |
+          <span class="badge-ok">Doğru: ${r.correctCount ?? 0}</span> |
+          <span class="badge-bad">Yanlış: ${r.wrongCount ?? 0}</span> |
+          <span class="badge-blank">Boş: ${r.blankCount ?? 0}</span> |
+          <strong>Nəticə: ${r.percent ?? 0}%</strong>
+        </p>
+        ${filterBarHtml}
+        ${renderDetailedQuestionsHtml(fullDetails, filterMode)}
       `;
       box.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
+    function filterAdminDetail(mode) {
+      if (activeAdminDetailId) {
+        showStudentDetail(activeAdminDetailId, mode);
+      }
+    }
 
+    window.selectSubject = selectSubject;
+    window.filterStudentResult = filterStudentResult;
+    window.filterAdminDetail = filterAdminDetail;
     window.handleAdminButtonClick = handleAdminButtonClick;
     window.submitAdminPassword = submitAdminPassword;
     window.closeAdminLogin = closeAdminLogin;
@@ -1212,7 +1605,6 @@
     window.exportAdminCsv = exportAdminCsv;
     window.clearAdminRecords = clearAdminRecords;
 
-    // Hadisə bağlamaları (event listeners)
     document.getElementById("adminNavBtn").addEventListener("click", handleAdminButtonClick);
     document.getElementById("adminLoginBtn").addEventListener("click", submitAdminPassword);
     document.getElementById("adminCloseLoginBtn").addEventListener("click", closeAdminLogin);
@@ -1233,8 +1625,9 @@
     document.getElementById("newExamFromResultBtn").addEventListener("click", prepareNewStudentForm);
     document.getElementById("backToStartFromResultBtn").addEventListener("click", backToStart);
 
+    selectSubject(state.subjectId || DEFAULT_SUBJECT);
     document.getElementById("studentName").value = (state.attemptId && !state.submitted) ? (state.studentName || "") : "";
-    document.getElementById("studentGroup").value = state.studentGroup || DEFAULT_GROUP;
+    document.getElementById("studentGroup").value = state.studentGroup || getSubjectConfig(state.subjectId).defaultGroup;
     updateSyncBadge();
 
     if (state.submitted && state.lastReport) {
