@@ -491,17 +491,14 @@
     });
     window.addEventListener("offline", updateSyncBadge);
 
+    const OPTION_PERMS = [[2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 0, 3, 1], [0, 1, 2, 3], [2, 3, 1, 0], [1, 2, 0, 3], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3], [0, 2, 3, 1], [1, 2, 3, 0], [2, 3, 0, 1], [1, 0, 2, 3]];
+
     function getShuffledOptions(qObj) {
-      const arr = qObj.o.map((text, idx) => ({ text, isCorrect: idx === 0 }));
-      let seed = qObj.id * 2654435761;
-      for (let i = arr.length - 1; i > 0; i--) {
-        seed = (seed ^ (seed >>> 15)) * 2246822519;
-        const j = Math.abs(seed) % (i + 1);
-        const tmp = arr[i];
-        arr[i] = arr[j];
-        arr[j] = tmp;
-      }
-      return arr;
+      const perm = OPTION_PERMS[(qObj.id - 1 + OPTION_PERMS.length) % OPTION_PERMS.length] || [0, 1, 2, 3];
+      return perm.map((origIdx) => ({
+        text: qObj.o[origIdx],
+        isCorrect: origIdx === 0
+      }));
     }
 
     function showExamScreen(screenName) {
@@ -841,15 +838,21 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    let lastFirebaseError = "";
+
     function pushReportToFirebase(report) {
-      if (!db || !report || !report.attemptId) {
-        state.pendingCloudSync = false;
+      if (!report || !report.attemptId) return;
+      saveResultToLocalStore(report);
+      if (!db) {
+        lastFirebaseError = "Firebase bağlantısı qurulmayıb.";
+        state.pendingCloudSync = true;
         saveLocalState();
         return;
       }
       db.ref("exam_results/" + report.attemptId)
         .set(report)
         .then(() => {
+          lastFirebaseError = "";
           state.pendingCloudSync = false;
           saveLocalState();
           if (adminUnlocked) {
@@ -858,8 +861,12 @@
         })
         .catch((err) => {
           console.warn("Firebase write error:", err);
-          state.pendingCloudSync = false;
+          lastFirebaseError = (err && (err.code || err.message)) ? String(err.code || err.message) : "Yazma xətası";
+          state.pendingCloudSync = true;
           saveLocalState();
+          if (adminUnlocked) {
+            renderAdminSyncStatus();
+          }
         });
     }
 
@@ -969,17 +976,48 @@
       return merged;
     }
 
+    function renderAdminSyncStatus() {
+      const infoEl = document.getElementById("adminDbInfo");
+      if (!infoEl) return;
+      const count = Object.keys(adminRecordsCache || {}).length;
+      if (!db) {
+        infoEl.textContent = `Cəmi qeyd: ${count} nəticə — Firebase bağlı deyil (yalnız bu cihazın yaddaşı)`;
+        return;
+      }
+      if (lastFirebaseError) {
+        infoEl.textContent = `Cəmi qeyd: ${count} nəticə — Firebase xətası: ${lastFirebaseError} (Digər cihazlardan nəticə gəlməyə bilər)`;
+      } else {
+        infoEl.textContent = `Cəmi qeyd: ${count} nəticə — Firebase bulud sinxronizasiyası aktivdir`;
+      }
+    }
+
     function loadAdminResults() {
       if (!adminUnlocked) return;
-      const infoEl = document.getElementById("adminDbInfo");
       const initialMerged = mergeAllRecords({});
       adminRecordsCache = initialMerged;
       renderAdminTable(initialMerged);
-      infoEl.textContent = `Cəmi qeyd: ${Object.keys(initialMerged).length} nəticə`;
+      renderAdminSyncStatus();
 
       if (!db) return;
 
       try {
+        db.ref("exam_results")
+          .get()
+          .then((snap) => {
+            if (!adminUnlocked) return;
+            lastFirebaseError = "";
+            const val = snap && snap.exists() ? snap.val() : {};
+            const merged = mergeAllRecords(val);
+            adminRecordsCache = merged;
+            renderAdminTable(merged);
+            renderAdminSyncStatus();
+          })
+          .catch((err) => {
+            console.warn("Admin get error:", err);
+            lastFirebaseError = (err && (err.code || err.message)) ? String(err.code || err.message) : "Oxuma xətası";
+            renderAdminSyncStatus();
+          });
+
         if (liveListenerRef) {
           liveListenerRef.off("value");
         }
@@ -988,20 +1026,24 @@
           "value",
           (liveSnap) => {
             if (!adminUnlocked) return;
+            lastFirebaseError = "";
             const liveVal = liveSnap && liveSnap.exists() ? liveSnap.val() : {};
             const updated = mergeAllRecords(liveVal);
             adminRecordsCache = updated;
-            infoEl.textContent = `Cəmi qeyd: ${Object.keys(updated).length} nəticə`;
             renderAdminTable(updated);
+            renderAdminSyncStatus();
           },
           (err) => {
             console.warn("Admin listener error:", err);
-            infoEl.textContent = `Cəmi qeyd: ${Object.keys(adminRecordsCache).length} nəticə (Yerli yaddaş)`;
+            lastFirebaseError = (err && (err.code || err.message)) ? String(err.code || err.message) : "Dinləyici xətası";
+            renderAdminSyncStatus();
             renderAdminTable(adminRecordsCache);
           }
         );
       } catch (e) {
         console.warn("Admin sync setup error:", e);
+        lastFirebaseError = e && e.message ? e.message : "Sinxronizasiya xətası";
+        renderAdminSyncStatus();
       }
     }
 
@@ -1196,11 +1238,10 @@
     updateSyncBadge();
 
     if (state.submitted && state.lastReport) {
+      saveResultToLocalStore(state.lastReport);
       showExamScreen("result");
       renderStudentResult(state.lastReport);
-      if (state.pendingCloudSync) {
-        pushReportToFirebase(state.lastReport);
-      }
+      pushReportToFirebase(state.lastReport);
     } else if (state.attemptId && state.studentName) {
       showExamScreen("exam");
       renderAllQuestions();
