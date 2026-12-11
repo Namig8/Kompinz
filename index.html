@@ -472,7 +472,7 @@
         id: "kariyera",
         label: "Kariyera",
         shortLabel: "Kariyera",
-        defaultGroup: "Kariyera",
+        defaultGroup: "İnzibatçı",
         questions: KARIYERA_QUESTIONS
       }
     };
@@ -653,9 +653,8 @@
       });
 
       const groupInput = document.getElementById("studentGroup");
-      const currentVal = groupInput.value.trim();
-      if (!currentVal || currentVal === "İnzibatçı" || currentVal === "Kariyera") {
-        groupInput.value = cfg.defaultGroup;
+      if (!groupInput.value.trim()) {
+        groupInput.value = DEFAULT_GROUP;
       }
 
       document.getElementById("headerBrand").textContent =
